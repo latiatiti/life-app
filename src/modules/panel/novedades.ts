@@ -18,6 +18,13 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-11-28', area: 'Tablero', titulo: 'Tareas que se abren en el Inicio',
+    que: [
+      'En "Para hacer hoy", tocar una tarea la abre en una hoja encima del Inicio, sin ir al Tablero.',
+      'Ahí mismo cambiás etapa, prioridad, fecha, nota y pasos, anotás cómo va o la tildás. "Ver en el Tablero completo" lleva al Tablero si lo necesitás.',
+    ],
+  },
+  {
     fecha: '2026-11-26', area: 'Día', titulo: 'Chequeo de la mañana y de la noche', nube: true,
     que: [
       'Arriba del Inicio, dos tarjetas: ☀ Arranque y ☾ Cierre. Siempre se ve si lo hiciste (✓ con la hora) o si falta.',

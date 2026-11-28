@@ -7,10 +7,10 @@ import { useTodasLasSenales } from '../core/senales';
 import type { ItemAgenda } from '../core/types';
 import { TD, useDias, type DiaMarcado, type Prioridad } from '../modules/dia/modelo';
 import { columnas, etapaDe, mover, useConfigTablero, useTarjetas, type Tarjeta } from '../modules/tablero/modelo';
-import { festejar } from '../modules/tablero/Tablero';
+import { borradorDe, festejar, FormTarjeta, type Borrador } from '../modules/tablero/Tablero';
 import { abrirCortina } from '../modules/tablero/Cortina';
 import { nombreChat, situacion, useChatsWa, useRefresco, useSesionWa } from '../modules/whatsapp/modelo';
-import { Campo, Icono, Tarjeta as Caja } from '../ui/ui';
+import { Campo, Icono, Modal, Tarjeta as Caja } from '../ui/ui';
 
 /* =====================================================================================
  * "Mi día" arriba del tablero del Inicio (2026-11-26, pedido de ella): lo que tiene que
@@ -110,9 +110,12 @@ function ParaHoy({ agenda, escribe, nombreModulo }: { agenda: ItemAgenda[]; escr
   const h = hoy();
   const { filas: dias } = useDias();
   const { filas: tarjetas } = useTarjetas();
-  const { etapas } = useConfigTablero();
+  const { fila: config, etapas, categorias } = useConfigTablero();
   const ult = etapas[etapas.length - 1].id;
   const [verTodo, setVerTodo] = useState(false);
+  // Tocar una tarjeta la abre en una hoja encima del Inicio (2026-11-28, pedido de ella):
+  // se edita y se trabaja ahí mismo, con el mismo formulario del Tablero (un solo lugar).
+  const [borrador, setBorrador] = useState<Borrador | null>(null);
 
   const renglones = useMemo(() => {
     const out: Renglon[] = [];
@@ -201,13 +204,20 @@ function ParaHoy({ agenda, escribe, nombreModulo }: { agenda: ItemAgenda[]; escr
                   {r.hecho ? '✓' : ''}
                 </button>
               )}
-              <a className="midia-txt" href={r.tipo === 'agenda' ? r.item.ruta ?? '#/' : r.tipo === 'prioridad' ? '#/dia' : '#/tablero'}>
-                <span className={r.hecho ? 'tachado' : ''}>
-                  {r.tipo === 'prioridad' && <small className="etq">PRIORIDAD</small>}
-                  {r.texto}
-                </span>
-                {'detalle' in r && r.detalle && <small>{r.detalle}</small>}
-              </a>
+              {r.tipo === 'tarjeta' && escribe ? (
+                <button type="button" className="midia-txt" onClick={() => setBorrador(borradorDe(r.t, etapas))} aria-label={`Abrir ${r.texto}`}>
+                  <span className={r.hecho ? 'tachado' : ''}>{r.texto}</span>
+                  {r.detalle && <small>{r.detalle}</small>}
+                </button>
+              ) : (
+                <a className="midia-txt" href={r.tipo === 'agenda' ? r.item.ruta ?? '#/' : r.tipo === 'prioridad' ? '#/dia' : '#/tablero'}>
+                  <span className={r.hecho ? 'tachado' : ''}>
+                    {r.tipo === 'prioridad' && <small className="etq">PRIORIDAD</small>}
+                    {r.texto}
+                  </span>
+                  {'detalle' in r && r.detalle && <small>{r.detalle}</small>}
+                </a>
+              )}
               {r.tipo === 'agenda' && <a className="btn chico" href={r.item.ruta ?? '#/'}>Ir</a>}
             </li>
           ))}
@@ -219,6 +229,15 @@ function ParaHoy({ agenda, escribe, nombreModulo }: { agenda: ItemAgenda[]; escr
         {veModulo(perfil, 'tablero') && <button type="button" className="btn chico" onClick={() => abrirCortina()}>▾ Pendientes</button>}
         <a className="btn chico" href="#/dia">Mi día completo</a>
       </footer>
+      <Modal titulo="Tarea" abierto={!!borrador} onCerrar={() => setBorrador(null)}>
+        {borrador && (
+          <>
+            <FormTarjeta key={borrador.id ?? 'nueva'} inicial={borrador} etapas={etapas} categorias={categorias} config={config}
+              onListo={() => setBorrador(null)} />
+            <a className="midia-ir-tablero" href="#/tablero" onClick={() => setBorrador(null)}>Ver en el Tablero completo ›</a>
+          </>
+        )}
+      </Modal>
     </section>
   );
 }
