@@ -4,7 +4,9 @@
 //
 // Necesita la sesión de quien llama (verificación de JWT activada) y una cuenta activa.
 // Tope propio: 30 por cuenta por día (tabla ayu_uso, supabase/ayudante.sql).
-// Secretos (Supabase → Edge Functions → Secrets), los que falten se saltean:
+// Claves: primero las de la cuenta en age_claves (Panel → Motores, compartidas con los agentes;
+// motor 'groq' | 'openrouter' | 'gemini'), si no los secretos (Supabase → Edge Functions → Secrets).
+// Las que falten se saltean:
 //   GROQ_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY
 //   opcionales: GROQ_MODEL, OPENROUTER_MODEL, GEMINI_MODEL
 //
@@ -91,8 +93,11 @@ Deno.serve(async (req) => {
     .map((x, i) => `${i}. [${(x as { hecho?: boolean }).hecho ? 'x' : ' '}] ${corto((x as { texto?: string }).texto, 120)}`).join('\n');
   const cuerpo = `Hoy: ${corto(p.hoy, 10)} (${corto(p.dia, 12)})\nTarea: ${corto(p.tarea, 160)}\nPasos:\n${pasos || '(ninguno)'}\nLo que cuenta: ${texto}`;
 
+  const { data: propias } = await admin.from('age_claves').select('motor, clave').eq('user_id', yo.user.id);
+  const deCuenta = new Map((propias ?? []).map((x: { motor: string; clave: string }) => [x.motor, x.clave]));
   const fallas: string[] = [];
-  for (const s of SERVICIOS) {
+  for (const base of SERVICIOS) {
+    const s = { ...base, clave: deCuenta.get(base.id) || base.clave };
     if (!s.clave) continue;
     const r = await preguntar(s, cuerpo);
     if (r.ok) return responder({ propuesta: r.json, quien: s.id, quedan: TOPE_DIA - n });
