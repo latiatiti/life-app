@@ -64,14 +64,15 @@ export const AGENTES: Agente[] = [
   { id: 'zonka', nombre: 'Zonka', inicial: 'Z', hace: 'Mejoras, qué falta medir y coach de entreno y comida', llamar: 'Llamá a Zonka' },
   { id: 'lupita', nombre: 'Lupita', inicial: 'L', hace: 'Usabilidad: que cada pantalla sea práctica y clara', llamar: 'Llamá a Lupita' },
   { id: 'sapires', nombre: 'Sapires', inicial: 'S', hace: 'Estructura y diseño: ordena la información con forma', llamar: 'Llamá a Sapires' },
-  { id: 'gonzalito', nombre: 'Gonzalito', inicial: 'G', hace: 'Seguridad: claves, permisos y respaldo', llamar: 'Llamá a Gonzalito' },
+  { id: 'gonzalito', nombre: 'Técnico', inicial: 'T', hace: 'Técnico en seguridad: que el sistema ande, esté protegido y respaldado. Trabaja con Claude (y con los gratis si hace falta)', llamar: 'Llamá al Técnico (o a Gonzalito)' },
   { id: 'constructor', nombre: 'Constructor', inicial: 'C', hace: 'Los hilos que hacen el código y el PR con vista previa', llamar: 'Lo abre el chat del proyecto' },
   { id: 'hermes', nombre: 'Hermes', inicial: 'H', hace: 'Agente que aprende habilidades solo, en tu PC. Se está analizando si suma', llamar: 'Todavía no', enAnalisis: true },
 ];
 
 export const agenteDe = (id?: string | null): Agente | undefined => {
   const v = (id ?? '').toLowerCase();
-  return AGENTES.find((a) => a.id === v || a.nombre.toLowerCase() === v);
+  const alias: Record<string, string> = { tecnico: 'gonzalito', 'técnico': 'gonzalito', gonza: 'gonzalito' };
+  return AGENTES.find((a) => a.id === (alias[v] ?? v) || a.nombre.toLowerCase() === v);
 };
 export const nombreAgente = (id?: string | null) => agenteDe(id)?.nombre ?? (id ? id[0].toUpperCase() + id.slice(1) : 'Agente');
 

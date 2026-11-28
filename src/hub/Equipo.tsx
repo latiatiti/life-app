@@ -6,7 +6,12 @@ import {
 } from '../modules/panel/agentes';
 import { Modal } from '../ui/ui';
 import { FormComida } from '../modules/alimentacion/Pantallas';
-import { callar, useNubes, type Nube } from './nubes';
+import { callar, useNubes, type Boton, type Nube } from './nubes';
+import { PiezaEnLinea } from '../ui/piezas';
+import { crear as crearFila, modificar as modificarFila } from '../core/db';
+import {
+  DE_LA_RONDA, DIAS_CORTOS, TABLA_RONDAS, ponerATrabajar, useRondas, type ResultadoRonda, type Ronda,
+} from '../modules/panel/motores';
 
 /* =====================================================================================
  * "Tu equipo" en el Inicio (2026-11-27, boceto aprobado diseno/agentes-inicio-boceto.html):
@@ -24,7 +29,7 @@ const EQUIPO: Miembro[] = [
   { id: 'timon', rol: 'Lleva tu día', pistas: ['¿Qué tengo para hoy?', 'Ordename la semana', '¿Qué pendientes se trabaron?'] },
   { id: 'morfi', rol: 'Comida y agua', pistas: ['¿Qué ceno hoy?', '¿Qué me falta comprar?', '¿Cómo vengo con la proteína?'] },
   { id: 'zonka', rol: 'Mejoras y coach', pistas: ['Ideas para Entreno', '¿Qué no estoy midiendo?', 'Revisá mi comida de la semana'] },
-  { id: 'gonzalito', rol: 'Seguridad', pistas: ['Revisá mis claves', '¿Está todo protegido?', 'Chequeá los respaldos'] },
+  { id: 'gonzalito', rol: 'Seguridad y sistema', pistas: ['¿Anda todo bien?', 'Revisá mis claves', 'Chequeá los respaldos'] },
   { id: 'sapires', rol: 'Estructura y diseño', pistas: ['Ordená una pantalla', 'Proponé un gráfico', 'Ideas de rediseño'] },
   { id: 'lupita', rol: 'Usabilidad', pistas: ['Pasale la lupa al Inicio', '¿Qué está vacío?', 'Revisá el celu'] },
 ];
@@ -160,6 +165,79 @@ function Detalle({ m, trabajos, propuestas, sinNube }: { m: Miembro; trabajos: T
   );
 }
 
+/** "▶ Poner a trabajar" (y en la compu, Programar): la ronda solo corre cuando ella la pide o la programa. */
+function PonerATrabajar({ celu }: { celu: boolean }) {
+  const [estado, setEstado] = useState<'quieto' | 'trabajando'>('quieto');
+  const [res, setRes] = useState('');
+  const [programando, setProgramando] = useState(false);
+  const { filas: rondas } = useRondas();
+  const ronda = rondas[0];
+  async function correr() {
+    setEstado('trabajando'); setRes('');
+    try {
+      const r: ResultadoRonda = await ponerATrabajar();
+      const claude = r.agentes.filter((a) => a.estado === 'para Claude').length;
+      const errores = r.agentes.filter((a) => a.estado === 'error').length;
+      setRes(`Trajeron ${r.propuestas} ${r.propuestas === 1 ? 'propuesta' : 'propuestas'} · ${r.usados} de ${r.tope} hoy${claude ? ' · el Técnico quedó para Claude' : ''}${errores ? ` · ${errores} no pudieron (mirá Motores)` : ''}`);
+    } catch (e) { setRes((e as Error).message); }
+    setEstado('quieto');
+  }
+  const programada = ronda?.activa ? `Programada: ${ronda.dias.map((d) => DIAS_CORTOS[d]).join(' ')} ${ronda.hora}` : '';
+  return (
+    <div className="eq-trabajar">
+      <div className="eq-cab-bt">
+        <button type="button" className="btn btn-primario chico" disabled={estado === 'trabajando'} onClick={() => void correr()}>
+          {estado === 'trabajando' ? 'Trabajando…' : '▶ Poner a trabajar'}
+        </button>
+        {!celu && <button type="button" className="btn chico" onClick={() => setProgramando(true)} title="Elegir días y hora">Programar</button>}
+      </div>
+      {(res || programada) && <span className="eq-ronda-res">{res || programada}</span>}
+      <Modal titulo="Programar al equipo" abierto={programando} onCerrar={() => setProgramando(false)}>
+        <Programar ronda={ronda} onListo={() => setProgramando(false)} />
+      </Modal>
+    </div>
+  );
+}
+
+function Programar({ ronda, onListo }: { ronda?: Ronda; onListo: () => void }) {
+  const [dias, setDias] = useState<number[]>(ronda?.dias ?? [1, 3, 5]);
+  const [hora, setHora] = useState(ronda?.hora ?? '09:00');
+  const [agentes, setAgentes] = useState<string[]>(ronda?.agentes ?? DE_LA_RONDA.filter((a) => a !== 'gonzalito'));
+  const [activa, setActiva] = useState(ronda?.activa ?? true);
+  const alternar = <T,>(lista: T[], v: T) => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
+  async function guardar(e: FormEvent) {
+    e.preventDefault();
+    const datos = { activa, dias: [...dias].sort(), hora, agentes };
+    if (ronda) await modificarFila<Ronda>(TABLA_RONDAS, ronda.id, datos);
+    else await crearFila<Ronda>(TABLA_RONDAS, datos);
+    onListo();
+  }
+  return (
+    <form className="eq-si" onSubmit={guardar}>
+      <span className="nota">Qué días</span>
+      <div className="eq-opciones">
+        {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+          <button key={d} type="button" className={`eq-chip ${dias.includes(d) ? 'activo' : ''}`} onClick={() => setDias(alternar(dias, d))}>
+            {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d]}
+          </button>
+        ))}
+      </div>
+      <label className="nota">A qué hora (Mendoza) <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} /></label>
+      <span className="nota">Quiénes trabajan</span>
+      <div className="eq-opciones">
+        {DE_LA_RONDA.map((id) => (
+          <button key={id} type="button" className={`eq-chip ${agentes.includes(id) ? 'activo' : ''}`} onClick={() => setAgentes(alternar(agentes, id))}>
+            {agenteDe(id)?.nombre}
+          </button>
+        ))}
+      </div>
+      <label className="nota"><input type="checkbox" checked={activa} onChange={(e) => setActiva(e.target.checked)} /> Prendida</label>
+      <p className="nota">Cada agente usa 1 pedido por ronda. Con el tope de 60 por día nunca se pasa de lo gratis.</p>
+      <button type="submit" className="btn btn-primario" disabled={!dias.length || !agentes.length}>Guardar</button>
+    </form>
+  );
+}
+
 /** Tu equipo: lista de agentes (columna en la compu, tira en el celu) + el detalle del elegido. */
 export function Equipo() {
   const { filas: trabajos, error } = useTrabajos();
@@ -172,26 +250,38 @@ export function Equipo() {
   const [hecho, setHecho] = useState<Record<string, string>>({});
   const nubes = useNubes(setElegido, () => setComiendo(true));
   const nubeDe = (id: string) => nubes.find((n) => n.agente === id);
-  function tocar(n: Nube, b: { texto: string; hacer: () => unknown; listo?: string }) {
-    void b.hacer();
+  const [abierta, setAbierta] = useState<{ clave: string; boton: string } | null>(null);
+  function listo(n: Nube, texto: string) {
     callar(n.clave);
-    setHecho((x) => ({ ...x, [n.agente]: b.listo ?? '' }));
-    setTimeout(() => setHecho((x) => { const y = { ...x }; delete y[n.agente]; return y; }), 4000);
+    setAbierta(null);
+    setHecho((x) => ({ ...x, [n.agente]: texto }));
+    setTimeout(() => setHecho((x) => { const y = { ...x }; delete y[n.agente]; return y; }), 5000);
   }
-  const verNube = (n: Nube) => (
-    <div key={n.clave} className={`eq-nube eq-c-${n.agente}`} role="status">
-      <span className="eq-nube-tipo">{celu ? `${agenteDe(n.agente)?.nombre} · ` : ''}{n.tipo}</span>
-      <p>{n.texto}</p>
-      <div className="eq-nube-bt">
-        {n.botones.map((b) => <button type="button" key={b.texto} className={`btn chico ${b.principal ? 'btn-primario' : ''}`} onClick={() => tocar(n, b)}>{b.texto}</button>)}
-        <button type="button" className="btn chico" onClick={() => tocar(n, { texto: 'Ahora no', hacer: () => {}, listo: 'Callado por 3 horas' })}>Ahora no</button>
+  function tocar(n: Nube, b: Boton) {
+    if (b.pieza) { setAbierta({ clave: n.clave, boton: b.texto }); return; }
+    void b.hacer?.();
+    listo(n, b.listo ?? '');
+  }
+  const verNube = (n: Nube) => {
+    const pieza = abierta?.clave === n.clave ? n.botones.find((b) => b.texto === abierta.boton)?.pieza : undefined;
+    return (
+      <div key={n.clave} className={`eq-nube eq-c-${n.agente}`} role="status">
+        <span className="eq-nube-tipo">{celu ? `${agenteDe(n.agente)?.nombre} · ` : ''}{n.tipo}</span>
+        <p>{n.texto}</p>
+        {pieza ? <PiezaEnLinea pieza={pieza} onListo={(t) => listo(n, t)} onVolver={() => setAbierta(null)} /> : (
+          <div className="eq-nube-bt">
+            {n.botones.map((b) => <button type="button" key={b.texto} className={`btn chico ${b.principal ? 'btn-primario' : ''}`} onClick={() => tocar(n, b)}>{b.texto}{b.pieza ? ' ▸' : ''}</button>)}
+            <button type="button" className="btn chico" onClick={() => listo(n, 'Callado por 3 horas')}>Ahora no</button>
+          </div>
+        )}
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <section className="tarjeta eq" aria-label="Tu equipo">
       <header className="midia-cab"><h2>Tu equipo</h2><a className="midia-config" href="#/panel/agentes" title="Panel → Agentes">→</a></header>
+      <PonerATrabajar celu={celu} />
       {celu && nubes.length > 0 && <div className="eq-nubes">{verNube(nubes[0])}</div>}
       <div className="eq-lista">
         {EQUIPO.map((m) => {

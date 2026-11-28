@@ -8,6 +8,7 @@ import type { ItemAgenda, NivelSenal, Senal, Vital } from '../core/types';
 import { Semana } from '../ui/Semana';
 import { Lado, MiDia } from './MiDia';
 import { Equipo } from './Equipo';
+import { UsoEquipo } from './Uso';
 import { TarjetasChequeo } from '../modules/dia/Chequeo';
 import { Estado, Modal } from '../ui/ui';
 
@@ -195,9 +196,11 @@ export function Hub({ abrirMenu }: { abrirMenu?: () => void }) {
       {conEquipo && (
         <aside className="inicio-lado" aria-label="Tu equipo, accesos y mensajes">
           <Equipo />
+          <div className="uso-solo-celu"><UsoEquipo tira /></div>
           <div className="inicio-lado-resto"><Lado /></div>
         </aside>
       )}
+      {conEquipo && <aside className="inicio-der" aria-label="Uso de los agentes y de Claude"><UsoEquipo /></aside>}
       <div className="pila inicio-principal">
       <TarjetasChequeo />
       <MiDia agenda={agenda} nombreModulo={nombreModulo} conLado={!conEquipo} />

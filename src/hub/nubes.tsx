@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { leerStorage, escribirStorage } from '../core/config';
 import { crear, modificar } from '../core/db';
-import { dinero, hoy } from '../core/format';
+import { dinero, hoy, sumarDias } from '../core/format';
+import type { Pieza } from '../ui/piezas';
 import { TA, useComidas, useExtras, useMetas, type Extra } from '../modules/alimentacion/modelo';
 import { abrirChequeo } from '../modules/dia/chequeo';
 import { useDias } from '../modules/dia/modelo';
 import { TD } from '../modules/dia/modelo';
-import { saldoCuenta, useCuentas, useMovimientos } from '../modules/economia/modelo';
+import { T as TE, saldoCuenta, useCuentas, useMovimientos, type Movimiento } from '../modules/economia/modelo';
 import { conNovedad, estaQuieta, diasQuieta, useTarjetas, type Tarjeta } from '../modules/tablero/modelo';
 import { usePropuestas } from '../modules/panel/agentes';
 
@@ -18,7 +19,8 @@ import { usePropuestas } from '../modules/panel/agentes';
  * a la vez (primero lo urgente), "Ahora no" la calla 3 h, nada de 23 a 8.
  * ===================================================================================== */
 
-export interface Boton { texto: string; hacer: () => unknown; listo?: string; principal?: boolean }
+/** Un botón de la nubecita: hace algo al toque, o abre una pieza para resolverlo ahí mismo (ui/piezas). */
+export interface Boton { texto: string; hacer?: () => unknown; pieza?: Pieza; listo?: string; principal?: boolean }
 export interface Nube { clave: string; agente: string; tipo: string; texto: string; botones: Boton[]; peso: number }
 
 const CALLADAS = 'life.nubes.calladas';
@@ -76,7 +78,16 @@ export function useNubes(abrirAgente: (id: string) => void, abrirComida: () => v
       texto: `En LIFE ${cuenta.nombre} dice ${dinero(saldo, cuenta.moneda)}. ¿Es lo que tenés?`,
       botones: [
         { texto: 'Sí, igual', principal: true, listo: 'Cuadrado hoy ✓', hacer: marcar },
-        { texto: 'No, corregir', hacer: () => { marcar(); location.hash = '#/economia/cuentas'; } },
+        { texto: 'No, corregir', pieza: { tipo: 'numero', pregunta: `¿Cuánto tenés de verdad en ${cuenta.nombre}?`, inicial: saldo, prefijo: '$',
+          aplicar: async (real) => {
+            const dif = Math.round((real - saldo) * 100) / 100;
+            if (dif) {
+              await crear<Movimiento>(TE.movimientos, { fecha: f, tipo: dif > 0 ? 'ingreso' : 'gasto', monto: Math.abs(dif), cuenta_id: cuenta.id,
+                cuenta_destino_id: null, monto_destino: null, categoria_id: null, descripcion: 'Ajuste para cuadrar con lo real (Timón)', pago_id: null });
+            }
+            marcar();
+            return dif ? `Cuadrado: ajusté ${dif > 0 ? '+' : '−'}${dinero(Math.abs(dif), cuenta.moneda)}` : 'Estaba igual ✓';
+          } } },
       ] });
   } else if (quieta) {
     const anotar = (texto: string) => modificar<Tarjeta>(TD.tareas, quieta.id, { movida: f, novedades: conNovedad(quieta, texto) });
@@ -84,8 +95,15 @@ export function useNubes(abrirAgente: (id: string) => void, abrirComida: () => v
       texto: `"${quieta.titulo}" lleva ${diasQuieta(quieta)} días quieta. ¿Cómo viene?`,
       botones: [
         { texto: 'Avanzó', principal: true, listo: 'Anotado en la tarjeta', hacer: () => anotar('Avanzó (desde el Inicio)') },
-        { texto: 'Demorada', listo: 'Anotado: demorada', hacer: () => anotar('Demorada') },
-        { texto: 'Trabada', listo: 'Anotado: trabada', hacer: () => anotar('Trabada') },
+        { texto: 'Demorada', pieza: { tipo: 'opciones', pregunta: '¿Para cuándo la pasamos?', opciones: [
+          ['Mañana', 1], ['En 3 días', 3], ['En una semana', 7],
+        ].map(([t, d]) => ({ texto: t as string, aplicar: async () => {
+          const fecha = sumarDias(f, d as number);
+          await modificar<Tarjeta>(TD.tareas, quieta.id, { fecha, movida: f, novedades: conNovedad(quieta, `Demorada: pasa a ${fecha}`) });
+          return `Pasó a ${(t as string).toLowerCase()}`;
+        } })) } },
+        { texto: 'Trabada', pieza: { tipo: 'texto', pregunta: '¿Qué la traba?', ejemplo: 'Ej.: espero que me conteste Ulises',
+          aplicar: async (t) => { await anotar(`Trabada: ${t}`); return 'Anotado en la tarjeta'; } } },
       ] });
   }
 
@@ -108,6 +126,8 @@ export function useNubes(abrirAgente: (id: string) => void, abrirComida: () => v
         botones: [
           { texto: '+1 vaso', principal: true, listo: 'Anotado', hacer: () => vasos(1) },
           { texto: '+2 vasos', listo: 'Anotado', hacer: () => vasos(2) },
+          { texto: 'Otro', pieza: { tipo: 'numero', pregunta: '¿Cuántos vasos de 500 ml llevás hoy en total?', inicial: Math.round(agua / VASO),
+            aplicar: async (n) => { const mas = Math.round(n - agua / VASO); if (mas > 0) await vasos(mas); return mas > 0 ? `Anotados ${mas} vasos más` : 'Quedó igual'; } } },
         ] });
     }
   }

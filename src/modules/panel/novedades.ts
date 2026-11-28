@@ -26,6 +26,12 @@ export const NOVEDADES: Novedad[] = [
       'Lo que le pedís lo hace Claude la próxima vez que le hables.',
       'Se suman Timón (lleva tu día: Arranque, cuadrar la plata de cada cuenta, pendientes quietos) y Morfi (comida y agua).',
       'Nubecitas: cada agente te pregunta algo corto con su botón (¿comiste algo?, +1 vaso, ¿es lo que tenés en la cuenta?, ¿cómo va esta tarjeta?). Como mucho 3 a la vez, "Ahora no" las calla 3 horas y de noche no molestan.',
+
+      'Las nubecitas se resuelven ahí mismo: "No, corregir" te pide el saldo real y hace el ajuste; "Demorada" te pregunta para cuándo; "Trabada", qué la traba (con DESHACER).',
+      '▶ Poner a trabajar: el equipo mira tus números y te deja propuestas, con Groq gratis (OpenRouter de repuesto) y tope de 60 por día. En la compu, Programar elige días y hora.',
+      'Columna derecha "Uso de hoy": un círculo por agente con su nombre, el del equipo contra el tope y los 3 usos de Claude; se pone naranja y rojo a medida que se llena. En el celu, una tira chica.',
+      'Panel → Motores: prender o apagar cada motor, su clave (no se vuelve a ver), topes y quién usa qué.',
+      'Gonzalito pasa a llamarse Técnico: seguridad y funcionamiento del sistema, con Claude (y los gratis si hace falta).',
     ],
   },
   {

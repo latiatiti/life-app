@@ -1,4 +1,5 @@
 import { usePerfil } from '../../core/auth';
+import { PantallaMotores } from './Motores';
 import { abierto, useInformes } from '../../core/informes';
 import type { Modulo, Senal } from '../../core/types';
 import { PantallaAgentes } from './Agentes';
@@ -70,6 +71,7 @@ export const moduloPanel: Modulo = {
     { ruta: '', titulo: 'Cuentas', componente: PantallaCuentas },
     { ruta: 'informes', titulo: 'Informes', componente: PantallaInformes },
     { ruta: 'agentes', titulo: 'Agentes', componente: PantallaAgentes },
+    { ruta: 'motores', titulo: 'Motores', componente: PantallaMotores },
     { ruta: 'life', titulo: 'LIFE', componente: PantallaLife },
   ],
   useSenales: useSenalesPanel,
