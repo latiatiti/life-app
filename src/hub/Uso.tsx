@@ -87,8 +87,8 @@ export function UsoEquipo({ tira = false }: { tira?: boolean }) {
         <Anillo grande pct={pctTotal} centro={String(uso.total)} />
         <div>
           <b>Equipo gratis</b>
-          <p className="nota">{uso.total} de {m.tope_dia} pedidos hoy · se reinicia a la medianoche</p>
-          <p className="nota">{m.groq_activo ? 'Groq' : ''}{m.groq_activo && m.openrouter_activo ? ' · ' : ''}{m.openrouter_activo ? 'OpenRouter de repuesto' : ''}{!m.groq_activo && !m.openrouter_activo ? 'Motores apagados' : ''}</p>
+          <p className="nota">{uso.total} de {m.tope_dia} pedidos hoy</p>
+          <p className="nota">{m.groq_activo ? 'Groq' : ''}{m.groq_activo && m.openrouter_activo ? ' · ' : ''}{m.openrouter_activo ? 'OpenRouter' : ''}{!m.groq_activo && !m.openrouter_activo ? 'Motores apagados' : ''}</p>
         </div>
       </div>
       <div className="uso-agentes">

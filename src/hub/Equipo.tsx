@@ -186,8 +186,8 @@ function PonerATrabajar({ celu }: { celu: boolean }) {
   return (
     <div className="eq-trabajar">
       <div className="eq-cab-bt">
-        <button type="button" className="btn btn-primario chico" disabled={estado === 'trabajando'} onClick={() => void correr()}>
-          {estado === 'trabajando' ? 'Trabajando…' : '▶ Poner a trabajar'}
+        <button type="button" className="btn btn-primario chico" title="Poner a trabajar al equipo" disabled={estado === 'trabajando'} onClick={() => void correr()}>
+          {estado === 'trabajando' ? 'Trabajando…' : '▶ A trabajar'}
         </button>
         {!celu && <button type="button" className="btn chico" onClick={() => setProgramando(true)} title="Elegir días y hora">Programar</button>}
       </div>
