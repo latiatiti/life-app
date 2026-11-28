@@ -61,22 +61,23 @@ export async function aplicarPropuesta(t: Tarjeta, p: Propuesta, etapas: Etapa[]
   const ult = etapas[etapas.length - 1].id;
   const pasos = (t.pasos ?? []).map((x, i) => (p.pasosHechos.includes(i) || p.hecho ? { ...x, hecho: true } : x));
   for (const n of p.pasosNuevos) pasos.push({ texto: n, hecho: false });
-  let novedades = conNovedad(t, p.novedad);
-  const cambios: Partial<Tarjeta> = { pasos, novedades };
+  const cambios: Partial<Tarjeta> = { pasos };
+  let etapa: Etapa | null = null;
   if (p.hecho) {
-    if (etapaDe(t, etapas) !== ult) {
-      novedades = conNovedad({ novedades }, `Pasó a ${etapas[etapas.length - 1].nombre}`);
-      Object.assign(cambios, { etapa: ult, hecho: true, movida: hoy(), novedades });
-    }
+    if (etapaDe(t, etapas) !== ult) etapa = etapas[etapas.length - 1];
   } else {
     if (p.fecha) cambios.fecha = p.fecha;
     if (p.hora && (p.fecha || t.fecha)) cambios.hora = p.hora;
     // Si contó un avance y estaba en la primera etapa, pasa a la del medio (en marcha).
-    if (etapas.length > 2 && etapaDe(t, etapas) === etapas[0].id && (p.pasosHechos.length || p.pasosNuevos.length)) {
-      novedades = conNovedad({ novedades }, `Pasó a ${etapas[1].nombre}`);
-      Object.assign(cambios, { etapa: etapas[1].id, movida: hoy(), novedades });
-    }
+    if (etapas.length > 2 && etapaDe(t, etapas) === etapas[0].id && (p.pasosHechos.length || p.pasosNuevos.length)) etapa = etapas[1];
   }
+  let novedades = t.novedades ?? [];
+  if (etapa) {
+    novedades = conNovedad({ novedades }, `Pasó a ${etapa.nombre}`);
+    Object.assign(cambios, { etapa: etapa.id, hecho: etapa.id === ult, movida: hoy() });
+  }
+  // Lo que contó ella queda último: es lo que se ve primero.
+  cambios.novedades = conNovedad({ novedades }, p.novedad);
   await modificar<Tarjeta>(TD.tareas, t.id, cambios);
 }
 
