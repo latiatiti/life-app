@@ -18,6 +18,15 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-11-28', area: 'Tablero', titulo: 'Tareas sin troncho', nube: true,
+    que: [
+      '"Para hacer hoy" muestra 5 principales para intentar cumplirlas; lo demás queda en "Extra", plegado, y se puede seguir haciendo.',
+      'Cada tarea es una línea: qué es, el paso de ahora y un solo dato. Al tocarla, una hoja corta con ✓ Hecho, ▶ Paso hecho y ⏰ Otro día; el resto en "Más detalles".',
+      '"Contame qué hiciste": escribís cómo te fue y la tarea se actualiza sola (tilda pasos, suma lo que falta, pone la fecha y lo anota). Primero lo entienden reglas en el teléfono; si no, un ayudante gratis (Groq, después OpenRouter, después Gemini). Siempre con Aplicar y DESHACER.',
+      'Anotar en una línea abajo de la lista: "llamar a Manu mañana 10 alta #pagos".',
+    ],
+  },
+  {
     fecha: '2026-11-28', area: 'Tablero', titulo: 'Tareas que se abren en el Inicio',
     que: [
       'En "Para hacer hoy", tocar una tarea la abre en una hoja encima del Inicio, sin ir al Tablero.',

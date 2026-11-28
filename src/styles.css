@@ -957,6 +957,43 @@ button.midia-txt { background: none; border: 0; padding: 0; font: inherit; text-
 button.midia-txt:hover > span { color: var(--acento); }
 button.midia-txt:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .midia-ir-tablero { display: block; margin-top: 0.75rem; text-align: center; font-size: 0.85rem; color: var(--texto-2); }
+/* Extra (lo que pasa de las 5 principales) y anotar en una línea (2026-11-28) */
+.midia-extra { border-top: 1px dashed var(--borde-fuerte); }
+.midia-extra-cab { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 6px 2px; background: none; border: 0; color: var(--texto-2); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.midia-extra-cab:hover { color: var(--acento); }
+.midia-extra .midia-item { opacity: 0.85; }
+.midia-anotar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 1px dashed var(--borde-fuerte); padding: 4px 10px; }
+.midia-anotar:focus-within { border-color: var(--acento-borde); }
+.midia-anotar > span { color: var(--acento); font-family: var(--letra-titulo); font-size: 1.2rem; }
+.midia-anotar input { flex: 1; min-width: 0; min-height: 40px; background: none; border: 0; color: var(--texto); font: inherit; outline: none; }
+.midia-anotar-vista { flex-basis: 100%; font-family: var(--letra-dato); font-size: 0.72rem; color: var(--texto-3); padding-bottom: 4px; }
+.midia-cuenta small { color: var(--xp); }
+
+/* Hoja corta de una tarea (2026-11-28): lo de la calle adelante, el resto plegado */
+.hc { display: flex; flex-direction: column; gap: 12px; }
+.hc-cab { display: flex; flex-direction: column; gap: 2px; }
+.hc-eti { font-family: var(--letra-dato); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-3); }
+.hc-ahora { margin: 0; color: var(--texto-2); }
+.hc-ahora b { color: var(--texto); font-weight: 600; }
+.hc-fecha { font-family: var(--letra-dato); font-size: 0.75rem; color: var(--texto-2); }
+.hc-fecha.atrasada { color: var(--urgente-texto); }
+.hc-botones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hc-botones .btn { min-height: var(--alto-toque); justify-content: center; padding-inline: 6px; }
+.hc-botones .btn.activo { border-color: var(--acento); color: var(--acento); }
+.hc-dias { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hc-dias input { min-height: 36px; }
+.hc-contame { display: flex; flex-direction: column; gap: 6px; }
+.hc-contame label { font-family: var(--letra-dato); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-2); }
+.hc-contame textarea { width: 100%; resize: vertical; min-height: 64px; }
+.hc-prop { border: 1px solid var(--acento-borde); background: var(--capa-2); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.hc-prop ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 0.9rem; }
+.hc-quien { font-family: var(--letra-dato); font-size: 0.7rem; color: var(--texto-3); }
+.hc-prop-bot { display: flex; gap: 8px; }
+.hc-ultima { margin: 0; font-size: 0.85rem; color: var(--texto-2); }
+.hc-ultima small { font-family: var(--letra-dato); color: var(--texto-3); margin-right: 4px; }
+.hc-mas { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; background: none; border: 0; border-top: 1px solid var(--borde); padding: 10px 0 0; color: var(--texto); font: inherit; cursor: pointer; text-align: left; }
+.hc-mas small { color: var(--texto-3); font-size: 0.75rem; }
+.hc-mas:hover { color: var(--acento); }
 .midia-txt small { font-size: 0.75rem; color: var(--texto-3); font-family: var(--letra-dato); }
 .midia-txt .etq { display: block; font-size: 0.62rem; letter-spacing: 0.08em; color: var(--atencion-texto); }
 .midia-item.hecho .midia-txt > span { text-decoration: line-through; color: var(--texto-3); }
