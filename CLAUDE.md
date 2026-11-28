@@ -83,7 +83,7 @@ Forma de trabajo: hub central + módulos de a uno, profundizando los anteriores 
 
 ## Tareas sin troncho (2026-11-28, boceto `diseno/tareas-simples-boceto.html` aprobado)
 - "Para hacer hoy" (`hub/MiDia.tsx`): 5 principales (`PRINCIPALES`, no se mueven al tildar) + "Extra" plegado; cada renglón = título + "Ahora: paso" + un dato; anotar en una línea abajo (`entenderLinea`: fecha, hora, alta/baja, #categoría).
-- Tocar una tarjeta abre `tablero/HojaCorta.tsx`: ✓ Hecho / ▶ Paso hecho / ⏰ Otro día + "Contame qué hiciste"; `FormTarjeta` plegado en "Más detalles".
+- Tocar una tarjeta abre `tablero/HojaCorta.tsx`: ✓ Hecho / ▶ Paso hecho / ↷ Otro día + "Contame qué hiciste"; `FormTarjeta` plegado en "Más detalles".
 - Ayudante: `tablero/reglas.ts` (puro, en el teléfono, $0) y si no entiende `tablero/contame.ts` → función `ayudante` (Groq → OpenRouter → Gemini según qué claves haya en Secrets; tope 30/día en `ayu_uso`, SQL `supabase/ayudante.sql`). Antes de salir se tapan teléfonos, CBU, mails y montos (`tapar`). Siempre propuesta + Aplicar + DESHACER. No usa Claude.
 
 ## Tablero de pendientes e ideas (2026-11-08)

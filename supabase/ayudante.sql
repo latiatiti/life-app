@@ -21,3 +21,4 @@ begin
   return coalesce(v, -1);
 end $$;
 revoke all on function public.life_ayudante_usar(uuid, date, int) from public, anon, authenticated;
+grant execute on function public.life_ayudante_usar(uuid, date, int) to service_role;
