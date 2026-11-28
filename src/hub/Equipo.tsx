@@ -5,6 +5,8 @@ import {
   type AlTablero, type Propuesta, type Trabajo,
 } from '../modules/panel/agentes';
 import { Modal } from '../ui/ui';
+import { FormComida } from '../modules/alimentacion/Pantallas';
+import { callar, useNubes, type Nube } from './nubes';
 
 /* =====================================================================================
  * "Tu equipo" en el Inicio (2026-11-27, boceto aprobado diseno/agentes-inicio-boceto.html):
@@ -19,6 +21,8 @@ interface Miembro { id: string; rol: string; pistas: string[] }
 
 /** Los cuatro que proponen. Constructor y Hermes quedan solo en el Panel. */
 const EQUIPO: Miembro[] = [
+  { id: 'timon', rol: 'Lleva tu día', pistas: ['¿Qué tengo para hoy?', 'Ordename la semana', '¿Qué pendientes se trabaron?'] },
+  { id: 'morfi', rol: 'Comida y agua', pistas: ['¿Qué ceno hoy?', '¿Qué me falta comprar?', '¿Cómo vengo con la proteína?'] },
   { id: 'zonka', rol: 'Mejoras y coach', pistas: ['Ideas para Entreno', '¿Qué no estoy midiendo?', 'Revisá mi comida de la semana'] },
   { id: 'gonzalito', rol: 'Seguridad', pistas: ['Revisá mis claves', '¿Está todo protegido?', 'Chequeá los respaldos'] },
   { id: 'sapires', rol: 'Estructura y diseño', pistas: ['Ordená una pantalla', 'Proponé un gráfico', 'Ideas de rediseño'] },
@@ -32,6 +36,8 @@ export function MarcaAgente({ id }: { id: string }) {
       {id === 'zonka' && <><rect className="tenue" x="3" y="3" width="34" height="34" rx="5" /><path className="z-pulso" d="M6 22h8l3-8 5 14 3-6h9" /></>}
       {id === 'gonzalito' && <><path className="tenue" d="M20 4l14 5v10c0 9-6 15-14 18C12 34 6 28 6 19V9z" /><path className="g-barrido" d="M20 20L20 9" /><circle className="lleno" cx="20" cy="20" r="2.2" /></>}
       {id === 'sapires' && <><rect className="tenue" x="8" y="20" width="10" height="10" rx="2" /><rect className="tenue" x="20" y="8" width="10" height="10" rx="2" /><rect className="s-a" x="8" y="8" width="10" height="10" rx="2" /><rect className="s-b lleno" x="20" y="20" width="10" height="10" rx="2" /></>}
+      {id === 'timon' && <><circle className="tenue" cx="20" cy="20" r="15" /><circle cx="20" cy="20" r="6" /><path className="g-barrido" d="M20 14V5M20 26v9M14 20H5M26 20h9" /></>}
+      {id === 'morfi' && <><path className="tenue" d="M6 20h28" /><path d="M8 20c0 7 5 12 12 12s12-5 12-12" /><path className="l-foco" d="M15 15c0-3 2-3 2-6M21 15c0-3 2-3 2-6" /></>}
       {id === 'lupita' && <><circle cx="17" cy="17" r="11" /><circle className="l-foco tenue" cx="17" cy="17" r="6" /><path d="M25 25l9 9" /></>}
     </svg>
   );
@@ -162,24 +168,50 @@ export function Equipo() {
   const [elegido, setElegido] = useState<string | null>(null);
   const sinNube = !!error && !trabajos.length;
   const actual = EQUIPO.find((m) => m.id === elegido);
+  const [comiendo, setComiendo] = useState(false);
+  const [hecho, setHecho] = useState<Record<string, string>>({});
+  const nubes = useNubes(setElegido, () => setComiendo(true));
+  const nubeDe = (id: string) => nubes.find((n) => n.agente === id);
+  function tocar(n: Nube, b: { texto: string; hacer: () => unknown; listo?: string }) {
+    void b.hacer();
+    callar(n.clave);
+    setHecho((x) => ({ ...x, [n.agente]: b.listo ?? '' }));
+    setTimeout(() => setHecho((x) => { const y = { ...x }; delete y[n.agente]; return y; }), 4000);
+  }
+  const verNube = (n: Nube) => (
+    <div key={n.clave} className={`eq-nube eq-c-${n.agente}`} role="status">
+      <span className="eq-nube-tipo">{celu ? `${agenteDe(n.agente)?.nombre} · ` : ''}{n.tipo}</span>
+      <p>{n.texto}</p>
+      <div className="eq-nube-bt">
+        {n.botones.map((b) => <button type="button" key={b.texto} className={`btn chico ${b.principal ? 'btn-primario' : ''}`} onClick={() => tocar(n, b)}>{b.texto}</button>)}
+        <button type="button" className="btn chico" onClick={() => tocar(n, { texto: 'Ahora no', hacer: () => {}, listo: 'Callado por 3 horas' })}>Ahora no</button>
+      </div>
+    </div>
+  );
 
   return (
     <section className="tarjeta eq" aria-label="Tu equipo">
       <header className="midia-cab"><h2>Tu equipo</h2><a className="midia-config" href="#/panel/agentes" title="Panel → Agentes">→</a></header>
+      {celu && nubes.length > 0 && <div className="eq-nubes">{verNube(nubes[0])}</div>}
       <div className="eq-lista">
         {EQUIPO.map((m) => {
           const a = agenteDe(m.id)!;
           const nuevas = propuestas.filter((p) => p.agente === m.id && p.estado === 'pendiente').length;
           const s = situacion(a, trabajos, propuestas);
           const texto = nuevas ? `${nuevas} ${nuevas === 1 ? 'propuesta nueva' : 'propuestas nuevas'}` : s.estado === 'trabaja' ? `Trabajando: ${s.texto}` : s.estado === 'espera' ? s.texto : 'Al día';
+          const nube = nubeDe(m.id);
           return (
-            <button type="button" key={m.id} className={`eq-agente eq-c-${m.id} ${nuevas ? 'vivo' : ''} ${elegido === m.id ? 'elegido' : ''}`}
+            <div key={m.id} className="eq-item">
+            <button type="button" className={`eq-agente eq-c-${m.id} ${nuevas || nube ? 'vivo' : ''} ${elegido === m.id ? 'elegido' : ''}`}
               aria-expanded={elegido === m.id} onClick={() => setElegido(elegido === m.id ? null : m.id)}>
               <MarcaAgente id={m.id} />
               <span className="eq-nom">{a.nombre}<small>{m.rol}</small></span>
               {nuevas > 0 && <b className="eq-cuenta">{nuevas}</b>}
-              <span className={`eq-est ${nuevas ? 'nuevo' : ''}`}>{texto}</span>
+              <span className={`eq-est ${nuevas || nube ? 'nuevo' : ''}`}>{nube && !nuevas ? 'Te quiere decir algo' : texto}</span>
             </button>
+            {hecho[m.id] && <span className="eq-hecho">✓ {hecho[m.id]}</span>}
+            {!celu && nube && verNube(nube)}
+            </div>
           );
         })}
       </div>
@@ -189,6 +221,9 @@ export function Equipo() {
           {actual && <div className={`eq-c-${actual.id}`}><Detalle m={actual} trabajos={trabajos} propuestas={propuestas} sinNube={sinNube} /></div>}
         </Modal>
       )}
+      <Modal titulo="Comí" abierto={comiendo} onCerrar={() => setComiendo(false)}>
+        <FormComida onListo={() => setComiendo(false)} />
+      </Modal>
     </section>
   );
 }

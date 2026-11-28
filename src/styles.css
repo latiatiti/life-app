@@ -1058,3 +1058,21 @@ button:active:not(:disabled) { transform: scale(0.97); }
   .eq-cuenta { position: absolute; top: 4px; right: 6px; }
   .eq-est { grid-column: 1 / 3; }
 }
+/* Nubecitas de Tu equipo (2026-11-28, etapa 1): preguntas cortas con su botón, una por agente. */
+.eq-c-timon { --eq: oklch(84% 0.06 170); }
+.eq-c-morfi { --eq: oklch(78% 0.12 30); }
+.eq-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.eq-nube { position: relative; margin-left: 18px; padding: 9px 11px; display: flex; flex-direction: column; gap: 6px;
+  background: var(--capa-3); border: 1px solid color-mix(in srgb, var(--eq) 45%, var(--borde)); animation: eq-sale 320ms var(--resorte) both; }
+.eq-item .eq-nube::before { content: ''; position: absolute; top: -6px; left: 14px; width: 10px; height: 10px; background: var(--capa-3);
+  border-left: 1px solid color-mix(in srgb, var(--eq) 45%, var(--borde)); border-top: 1px solid color-mix(in srgb, var(--eq) 45%, var(--borde)); transform: rotate(45deg); }
+.eq-nube p { margin: 0; font-size: 0.88rem; color: var(--texto); overflow-wrap: anywhere; }
+.eq-nube-tipo { font: 0.66rem var(--letra-dato); letter-spacing: 0.1em; text-transform: uppercase; color: var(--eq); }
+.eq-nube-bt { display: flex; flex-wrap: wrap; gap: 6px; }
+.eq-hecho { margin-left: 18px; font: 0.75rem var(--letra-dato); color: var(--texto-2); }
+.eq-nubes { display: flex; flex-direction: column; gap: 8px; }
+.eq-nubes .eq-nube { margin-left: 0; border-left: 3px solid var(--eq); }
+@keyframes eq-sale { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .eq-nube { animation: none; } }
+@media (max-width: 900px) { .eq-item { flex: none; } .eq-hecho { display: none; } }
+.eq, .eq-nubes, .eq-nube { min-width: 0; max-width: 100%; }

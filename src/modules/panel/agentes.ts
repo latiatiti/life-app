@@ -59,6 +59,8 @@ export interface Agente {
 
 /** El equipo. Coincide con docs/agentes/mapa-agentes.md; un agente nuevo se suma acá y en el mapa. */
 export const AGENTES: Agente[] = [
+  { id: 'timon', nombre: 'Timón', inicial: 'T', hace: 'Lleva tu día al día y coordina al equipo: plata, pendientes y Arranque', llamar: 'Llamá a Timón' },
+  { id: 'morfi', nombre: 'Morfi', inicial: 'M', hace: 'Comida y agua: carga lo que comiste y te avisa qué falta', llamar: 'Llamá a Morfi' },
   { id: 'zonka', nombre: 'Zonka', inicial: 'Z', hace: 'Mejoras, qué falta medir y coach de entreno y comida', llamar: 'Llamá a Zonka' },
   { id: 'lupita', nombre: 'Lupita', inicial: 'L', hace: 'Usabilidad: que cada pantalla sea práctica y clara', llamar: 'Llamá a Lupita' },
   { id: 'sapires', nombre: 'Sapires', inicial: 'S', hace: 'Estructura y diseño: ordena la información con forma', llamar: 'Llamá a Sapires' },

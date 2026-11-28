@@ -24,6 +24,8 @@ export const NOVEDADES: Novedad[] = [
       'Cada agente tiene su marca, que se mueve solo cuando te trajo algo nuevo, con el número de propuestas.',
       'Al tocarlo: lo nuevo con Sí / No / Cambiar (con Sí te pregunta prioridad y fecha antes de ir al Tablero), pedirle algo ahí mismo y qué está haciendo.',
       'Lo que le pedís lo hace Claude la próxima vez que le hables.',
+      'Se suman Timón (lleva tu día: Arranque, cuadrar la plata de cada cuenta, pendientes quietos) y Morfi (comida y agua).',
+      'Nubecitas: cada agente te pregunta algo corto con su botón (¿comiste algo?, +1 vaso, ¿es lo que tenés en la cuenta?, ¿cómo va esta tarjeta?). Como mucho 3 a la vez, "Ahora no" las calla 3 horas y de noche no molestan.',
     ],
   },
   {
