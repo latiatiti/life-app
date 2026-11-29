@@ -18,12 +18,54 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
-    fecha: '2026-11-26', area: 'Cuentas', titulo: 'Configuración inicial para cada cuenta', pr: 35, nube: true,
+    fecha: '2026-11-29', area: 'Cuentas', titulo: 'Configuración inicial para cada cuenta', pr: 35, nube: true,
     que: [
       'Toda cuenta nueva arranca con una encuesta corta: elige qué áreas usa (plata, día, entreno, comida, casa…) y contesta una pantalla por área. Todo se puede saltear.',
       'Solo carga cosas genéricas (lugares de plata, fijos, semana tipo, rutina de inicio, metas por peso, básicos). Nada de datos de otra persona.',
       'Lo que no se configuró dice "A configurar" con su botón, en la sección y en su tarjeta del Inicio.',
       'El menú muestra solo las áreas elegidas. Se repite desde Ajustes → Configuración inicial.',
+    ],
+  },
+  {
+    fecha: '2026-11-28', area: 'Tablero', titulo: 'Tareas sin troncho', nube: true,
+    que: [
+      '"Para hacer hoy" muestra 5 principales para intentar cumplirlas; lo demás queda en "Extra", plegado, y se puede seguir haciendo.',
+      'Cada tarea es una línea: qué es, el paso de ahora y un solo dato. Al tocarla, una hoja corta con ✓ Hecho, ▶ Paso hecho y ⏰ Otro día; el resto en "Más detalles".',
+      '"Contame qué hiciste": escribís cómo te fue y la tarea se actualiza sola (tilda pasos, suma lo que falta, pone la fecha y lo anota). Primero lo entienden reglas en el teléfono; si no, un ayudante gratis (Groq, después OpenRouter, después Gemini). Siempre con Aplicar y DESHACER.',
+      'Anotar en una línea abajo de la lista: "llamar a Manu mañana 10 alta #pagos".',
+    ],
+  },
+  {
+    fecha: '2026-11-28', area: 'Tablero', titulo: 'Tareas que se abren en el Inicio',
+    que: [
+      'En "Para hacer hoy", tocar una tarea la abre en una hoja encima del Inicio, sin ir al Tablero.',
+      'Ahí mismo cambiás etapa, prioridad, fecha, nota y pasos, anotás cómo va o la tildás. "Ver en el Tablero completo" lleva al Tablero si lo necesitás.',
+    ],
+  },
+  {
+    fecha: '2026-11-27', area: 'Base', titulo: 'Tu equipo en el Inicio', nube: true,
+    que: [
+      'En la compu, el Inicio tiene una columna a la izquierda con Zonka, Gonzalito, Sapires y Lupita, y debajo Accesos y Mensajes. En el celu, una tira arriba que se desliza.',
+      'Cada agente tiene su marca, que se mueve solo cuando te trajo algo nuevo, con el número de propuestas.',
+      'Al tocarlo: lo nuevo con Sí / No / Cambiar (con Sí te pregunta prioridad y fecha antes de ir al Tablero), pedirle algo ahí mismo y qué está haciendo.',
+      'Lo que le pedís lo hace Claude la próxima vez que le hables.',
+      'Se suman Timón (lleva tu día: Arranque, cuadrar la plata de cada cuenta, pendientes quietos) y Morfi (comida y agua).',
+      'Nubecitas: cada agente te pregunta algo corto con su botón (¿comiste algo?, +1 vaso, ¿es lo que tenés en la cuenta?, ¿cómo va esta tarjeta?). Como mucho 3 a la vez, "Ahora no" las calla 3 horas y de noche no molestan.',
+
+      'Las nubecitas se resuelven ahí mismo: "No, corregir" te pide el saldo real y hace el ajuste; "Demorada" te pregunta para cuándo; "Trabada", qué la traba (con DESHACER).',
+      '▶ Poner a trabajar: el equipo mira tus números y te deja propuestas, con Groq gratis (OpenRouter de repuesto) y tope de 60 por día. En la compu, Programar elige días y hora.',
+      'Columna derecha "Uso de hoy": un círculo por agente con su nombre, el del equipo contra el tope y los 3 usos de Claude; se pone naranja y rojo a medida que se llena. En el celu, una tira chica.',
+      'Panel → Motores: prender o apagar cada motor, su clave (no se vuelve a ver), topes y quién usa qué.',
+      'Gonzalito pasa a llamarse Técnico: seguridad y funcionamiento del sistema, con Claude (y los gratis si hace falta).',
+    ],
+  },
+  {
+    fecha: '2026-11-27', area: 'Base', titulo: 'Panel de agentes', nube: true,
+    que: [
+      'Panel → Agentes: tu equipo (Zonka, Lupita, Sapires, Gonzalito y los hilos que programan) y qué está haciendo cada uno ahora.',
+      'Tareas en relevo: cada tarea pasa por estaciones (planifica, hace, controla, seguridad y tu OK). Si el control la devuelve, se ve cuántas vueltas lleva.',
+      'Para vos: las propuestas de los agentes con Sí, No o Cambiar. Con Sí quedan en el Tablero, en Ideas de desarrollo.',
+      'Cuando algo espera tu OK te aparece en Para resolver del Inicio. Los agentes anotan su avance solos con el conector.',
     ],
   },
   {
