@@ -34,7 +34,7 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
-    fecha: '2026-11-27', area: 'WhatsApp', titulo: 'El puente de WhatsApp ya no se queda trabado',
+    fecha: '2026-11-29', area: 'WhatsApp', titulo: 'El puente de WhatsApp ya no se queda trabado',
     que: [
       'Después de un corte de internet el puente podía quedar "conectando" para siempre: ahora a los 90 s tira ese intento y prueba de nuevo solo.',
       'Tocar Conectar en LIFE arranca un intento nuevo aunque el anterior siga dando vueltas.',
