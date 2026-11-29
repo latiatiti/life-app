@@ -1215,3 +1215,40 @@ button.midia-txt:focus-visible { outline: 2px solid var(--acento); outline-offse
   .inicio-cuerpo.con-equipo { align-items: stretch; }
   .inicio-cuerpo.con-equipo > .inicio-principal { width: 100%; min-width: 0; }
 }
+
+/* ---------- Amigos y deudas en el Inicio (2026-11-29, Sapires, diseno/amigos-deudas-boceto.html, dirección A) ----------
+   Dos grupos con subtotal; montos mono tabulares en columna fija a la derecha; naranja solo para lo que debés vos
+   (número + línea al costado); el tono de cada amigo vive solo en su avatar (misma luz y croma, distinto tono). */
+@media (min-width: 901px) { .inicio-der { display: flex; flex-direction: column; gap: 12px; } }
+.inicio-cuerpo.con-equipo .amigos-abajo { display: none; }
+@media (max-width: 900px) { .inicio-cuerpo.con-equipo .amigos-abajo { display: flex; } }
+.ami { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--borde-fuerte); min-width: 0; }
+.ami-av { --ami: var(--texto-3); width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: var(--ami); color: var(--fondo); font: 600 0.76rem var(--letra-dato); letter-spacing: 0.02em; }
+.ami-av.chico { width: 26px; height: 26px; font-size: 0.62rem; }
+.ami-grupo { display: flex; flex-direction: column; gap: 2px; }
+.ami-grupo-cab { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 4px; margin-bottom: 2px; border-bottom: 1px solid var(--borde); font: 600 0.66rem var(--letra-dato); letter-spacing: 0.1em; text-transform: uppercase; color: var(--texto-3); }
+.ami-grupo-cab b { color: var(--texto-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ami-fila { display: grid; grid-template-columns: 34px minmax(0, 1fr) 88px; gap: 10px; align-items: center; min-height: 48px; width: 100%; padding: 4px 0; background: none; border: 0; border-left: 2px solid transparent; color: var(--texto); text-align: left; cursor: pointer; font: inherit; }
+.ami-fila:hover { background: var(--capa-2); }
+.ami-fila:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.ami-fila.debes { border-left-color: var(--atencion); padding-left: 8px; }
+.ami-nom { font-weight: 500; line-height: 1.2; min-width: 0; }
+.ami-sub { display: block; font: 0.7rem var(--letra-dato); color: var(--texto-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ami-num { font: 600 0.92rem var(--letra-dato); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.ami-n-debes { color: var(--atencion-texto); }
+.ami-nada, .ami-mano { margin: 2px 0 0; font: 0.74rem var(--letra-dato); color: var(--texto-3); }
+.ami-mano .pieza-volver { font-size: 0.74rem; text-decoration: underline; text-underline-offset: 2px; }
+.ami-vacio { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ami-et { min-width: 40px; }
+.ami-form .btn.activo { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+.ami-cuenta { display: flex; flex-direction: column; gap: 12px; }
+.ami-cuenta-cab { display: flex; gap: 12px; align-items: center; }
+.ami-cuenta-cab b { font-family: var(--letra-titulo); font-size: 1.05rem; }
+.ami-cuenta-cab .nota { margin: 2px 0 0; }
+.ami-acciones { flex-wrap: wrap; }
+.ami-historial { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ami-historial li { display: grid; grid-template-columns: 52px minmax(0, 1fr) 88px 88px; gap: 8px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--borde); font-size: 0.86rem; }
+.ami-fecha { font: 0.72rem var(--letra-dato); color: var(--texto-3); }
+.ami-desc { min-width: 0; overflow-wrap: anywhere; }
+.ami-corrido { color: var(--texto-3); font-weight: 400; font-size: 0.8rem; }
+@media (max-width: 520px) { .ami-historial li { grid-template-columns: 46px minmax(0, 1fr) 80px; } .ami-corrido { display: none; } }

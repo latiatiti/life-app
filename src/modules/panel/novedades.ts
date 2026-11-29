@@ -18,6 +18,15 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-11-29', area: 'Plata', titulo: 'Amigos y deudas en el Inicio', pr: 0,
+    que: [
+      'Diseño de Sapires: tarjeta "Amigos" con dos grupos, Te deben y Vos debés, cada uno con su total. Lo que debés vos va en naranja con una línea al costado.',
+      'Compu: columna derecha, abajo del uso. Celu: al final del Inicio.',
+      'Tocar a un amigo abre su cuenta con el saldo después de cada cosa, y ahí mismo: Me debe, Le debo, Me pagó, Le pagué, y su WhatsApp a mano.',
+      'Usa la cuenta con amigos que ya estaba en la nube (Ulises, Chris, Manu, Gena…). Los que quedaron a mano se ven en una línea abajo.',
+    ],
+  },
+  {
     fecha: '2026-11-29', area: 'Cuentas', titulo: 'Configuración inicial para cada cuenta', pr: 35, nube: true,
     que: [
       'Toda cuenta nueva arranca con una encuesta corta: elige qué áreas usa (plata, día, entreno, comida, casa…) y contesta una pantalla por área. Todo se puede saltear.',
