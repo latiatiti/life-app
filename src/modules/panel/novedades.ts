@@ -18,6 +18,13 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-11-29', area: 'Tablero', titulo: 'Burbuja flotante de pendientes',
+    que: [
+      'Una viñetita con tus pendientes flota en todas las pantallas. La agarrás y la llevás a donde quieras: queda pegada al costado y se acuerda dónde la dejaste.',
+      'En la compu, al pasar el cursor se agranda y muestra lo primero que tenés. Con un clic (o un toque en el celu) se despliega el Tablero completo encima de lo que estás viendo.',
+    ],
+  },
+  {
     fecha: '2026-11-28', area: 'Tablero', titulo: 'Tareas sin troncho', nube: true,
     que: [
       '"Para hacer hoy" muestra 5 principales para intentar cumplirlas; lo demás queda en "Extra", plegado, y se puede seguir haciendo.',
