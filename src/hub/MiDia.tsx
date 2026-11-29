@@ -6,11 +6,13 @@ import { dinero, fechaCorta, hoy } from '../core/format';
 import { useTodasLasSenales } from '../core/senales';
 import type { ItemAgenda } from '../core/types';
 import { TD, useDias, type DiaMarcado, type Prioridad } from '../modules/dia/modelo';
-import { columnas, etapaDe, mover, useConfigTablero, useTarjetas, type Tarjeta } from '../modules/tablero/modelo';
+import { columnas, etapaDe, mover, pasoActual, useConfigTablero, useTarjetas, type Tarjeta } from '../modules/tablero/modelo';
 import { festejar } from '../modules/tablero/Tablero';
+import { HojaCorta } from '../modules/tablero/HojaCorta';
+import { anotarLinea, entenderLinea } from '../modules/tablero/contame';
 import { abrirCortina } from '../modules/tablero/Cortina';
 import { nombreChat, situacion, useChatsWa, useRefresco, useSesionWa } from '../modules/whatsapp/modelo';
-import { Campo, Icono, Tarjeta as Caja } from '../ui/ui';
+import { Campo, Icono, Modal, Tarjeta as Caja } from '../ui/ui';
 
 /* =====================================================================================
  * "Mi día" arriba del tablero del Inicio (2026-11-26, pedido de ella): lo que tiene que
@@ -102,7 +104,8 @@ type Renglon =
   | { tipo: 'tarjeta'; id: string; texto: string; hecho: boolean; t: Tarjeta; detalle: string; atrasada: boolean }
   | { tipo: 'agenda'; id: string; texto: string; hecho: false; item: ItemAgenda; detalle: string; atrasada: boolean };
 
-const MAX_VISTOS = 7;
+/** Las principales del día (2026-11-28, pedido de ella): intentar cumplir estas 5; lo demás es el extra. */
+const PRINCIPALES = 5;
 const PESO = { alta: 0, media: 1, baja: 2 } as const;
 
 function ParaHoy({ agenda, escribe, nombreModulo }: { agenda: ItemAgenda[]; escribe: boolean; nombreModulo: Map<string, string> }) {
@@ -110,9 +113,13 @@ function ParaHoy({ agenda, escribe, nombreModulo }: { agenda: ItemAgenda[]; escr
   const h = hoy();
   const { filas: dias } = useDias();
   const { filas: tarjetas } = useTarjetas();
-  const { etapas } = useConfigTablero();
+  const { etapas, categorias } = useConfigTablero();
   const ult = etapas[etapas.length - 1].id;
-  const [verTodo, setVerTodo] = useState(false);
+  const [verExtra, setVerExtra] = useState(false);
+  // Tocar una tarjeta la abre en una hoja corta encima del Inicio (2026-11-28, pedido de ella):
+  // Hecho / Paso hecho / Otro día / Contame, y el formulario completo plegado.
+  const [abierta, setAbierta] = useState<string | null>(null);
+  const [linea, setLinea] = useState('');
 
   const renglones = useMemo(() => {
     const out: Renglon[] = [];
@@ -126,18 +133,17 @@ function ParaHoy({ agenda, escribe, nombreModulo }: { agenda: ItemAgenda[]; escr
       if (t.hecho) return (t.fecha === h || t.movida === h) && (t.fecha ? t.fecha <= h : true);
       if (t.fecha) return t.fecha <= h;
       return t.prioridad === 'alta' || etapaDe(t, etapas) !== etapas[0].id;
-    }).sort((a, b) => Number(a.hecho) - Number(b.hecho)
-      || Number(!a.fecha || a.fecha >= h) - Number(!b.fecha || b.fecha >= h)
+    }).sort((a, b) => Number(!a.fecha || a.fecha >= h) - Number(!b.fecha || b.fecha >= h)
       || PESO[a.prioridad] - PESO[b.prioridad]
       || (a.hora ?? '99').localeCompare(b.hora ?? '99'));
     for (const t of tocan) {
       const atrasada = !t.hecho && !!t.fecha && t.fecha < h;
-      const det = [
-        atrasada ? `Atrasada · ${fechaCorta(t.fecha!)}` : t.hora ? t.hora : null,
-        t.prioridad === 'alta' ? '▲ alta' : null,
-        !t.fecha && etapaDe(t, etapas) !== etapas[0].id && !t.hecho ? etapas.find((e) => e.id === etapaDe(t, etapas))?.nombre : null,
-        t.categoria,
-      ].filter(Boolean).join(' · ');
+      // Una línea: el paso de ahora y un solo dato (atrasada, hora, en marcha o alta).
+      const paso = t.hecho ? null : pasoActual(t);
+      const dato = atrasada ? `Atrasada · ${fechaCorta(t.fecha!)}` : t.hora ? t.hora
+        : !t.hecho && etapaDe(t, etapas) !== etapas[0].id ? etapas.find((e) => e.id === etapaDe(t, etapas))?.nombre
+        : t.prioridad === 'alta' && !t.hecho ? '▲ alta' : null;
+      const det = [paso ? `Ahora: ${paso}` : null, dato].filter(Boolean).join(' · ');
       out.push({ tipo: 'tarjeta', id: t.id, texto: t.titulo, hecho: t.hecho, t, detalle: det, atrasada });
     }
     // Lo de otras secciones con fecha hoy o vencido (pagos, cobros, compras…): se resuelve en su pantalla.
@@ -151,12 +157,23 @@ function ParaHoy({ agenda, escribe, nombreModulo }: { agenda: ItemAgenda[]; escr
     return out;
   }, [dias, tarjetas, etapas, agenda, h, perfil, nombreModulo]);
 
-  const total = renglones.length;
-  const hechos = renglones.filter((r) => r.hecho).length;
-  const pendientes = renglones.filter((r) => !r.hecho);
-  const vistos = verTodo ? renglones : [...pendientes.slice(0, MAX_VISTOS), ...renglones.filter((r) => r.hecho).slice(0, Math.max(0, MAX_VISTOS - pendientes.length))];
-  const ocultos = renglones.length - vistos.length;
+  // Las 5 primeras (en el orden de siempre, hechas o no) son las principales y no se mueven al
+  // tildarlas; el resto es el extra, plegado, y se puede seguir haciendo.
+  const principales = renglones.slice(0, PRINCIPALES);
+  const extra = renglones.slice(PRINCIPALES);
+  const total = principales.length;
+  const hechos = principales.filter((r) => r.hecho).length;
+  const extraHechas = extra.filter((r) => r.hecho).length;
   const pct = total ? hechos / total : 0;
+  const abiertaT = abierta ? tarjetas.find((t) => t.id === abierta) : undefined;
+  const vista = entenderLinea(linea, categorias, h);
+
+  async function anotar(e: FormEvent) {
+    e.preventDefault();
+    if (!vista.titulo) return;
+    await anotarLinea(vista, tarjetas, etapas);
+    setLinea('');
+  }
 
   async function tildar(r: Renglon, e: MouseEvent) {
     if (!escribe) return;
@@ -172,12 +189,41 @@ function ParaHoy({ agenda, escribe, nombreModulo }: { agenda: ItemAgenda[]; escr
     }
   }
 
+  const fila = (r: Renglon) => (
+            <li key={`${r.tipo}-${r.id}`} className={`midia-item ${r.hecho ? 'hecho' : ''} ${'atrasada' in r && r.atrasada ? 'atrasada' : ''}`}>
+              {r.tipo === 'agenda' ? (
+                <a href={r.item.ruta ?? '#/'} className="tilde ir" aria-label={`Ir a ${r.texto}`}>›</a>
+              ) : (
+                <button type="button" className={`tilde ${r.hecho ? 'si' : ''}`} disabled={!escribe}
+                  onClick={(e) => void tildar(r, e)} aria-label={r.hecho ? `Desmarcar ${r.texto}` : `Marcar hecha: ${r.texto}`}>
+                  {r.hecho ? '✓' : ''}
+                </button>
+              )}
+              {r.tipo === 'tarjeta' && escribe ? (
+                <button type="button" className="midia-txt" onClick={() => setAbierta(r.t.id)} aria-label={`Abrir ${r.texto}`}>
+                  <span className={r.hecho ? 'tachado' : ''}>{r.texto}</span>
+                  {r.detalle && <small>{r.detalle}</small>}
+                </button>
+              ) : (
+                <a className="midia-txt" href={r.tipo === 'agenda' ? r.item.ruta ?? '#/' : r.tipo === 'prioridad' ? '#/dia' : '#/tablero'}>
+                  <span className={r.hecho ? 'tachado' : ''}>
+                    {r.tipo === 'prioridad' && <small className="etq">PRIORIDAD</small>}
+                    {r.texto}
+                  </span>
+                  {'detalle' in r && r.detalle && <small>{r.detalle}</small>}
+                </a>
+              )}
+              {r.tipo === 'agenda' && <a className="btn chico" href={r.item.ruta ?? '#/'}>Ir</a>}
+            </li>
+  );
+
   return (
     <section className="tarjeta midia-hoy" aria-label="Para hacer hoy">
       <header className="midia-cab">
         <h2>Para hacer hoy</h2>
         <span className={`midia-cuenta ${total && hechos === total ? 'listo' : ''}`}>
-          {total ? (hechos === total ? '★ Todo hecho' : `${hechos} de ${total}`) : ''}
+          {total ? (hechos === total ? (total === PRINCIPALES ? '★ Las 5 hechas' : '★ Todo hecho') : `${hechos} de ${total}`) : ''}
+          {extraHechas > 0 && <small> +{extraHechas} extra</small>}
         </span>
       </header>
       {total > 0 && (
@@ -190,35 +236,35 @@ function ParaHoy({ agenda, escribe, nombreModulo }: { agenda: ItemAgenda[]; escr
           Nada pendiente para hoy. Anotá algo con <strong>Pendientes</strong> o poné prioridades en el Día.
         </p>
       ) : (
-        <ul className="midia-lista">
-          {vistos.map((r) => (
-            <li key={`${r.tipo}-${r.id}`} className={`midia-item ${r.hecho ? 'hecho' : ''} ${'atrasada' in r && r.atrasada ? 'atrasada' : ''}`}>
-              {r.tipo === 'agenda' ? (
-                <a href={r.item.ruta ?? '#/'} className="tilde ir" aria-label={`Ir a ${r.texto}`}>›</a>
-              ) : (
-                <button type="button" className={`tilde ${r.hecho ? 'si' : ''}`} disabled={!escribe}
-                  onClick={(e) => void tildar(r, e)} aria-label={r.hecho ? `Desmarcar ${r.texto}` : `Marcar hecha: ${r.texto}`}>
-                  {r.hecho ? '✓' : ''}
-                </button>
-              )}
-              <a className="midia-txt" href={r.tipo === 'agenda' ? r.item.ruta ?? '#/' : r.tipo === 'prioridad' ? '#/dia' : '#/tablero'}>
-                <span className={r.hecho ? 'tachado' : ''}>
-                  {r.tipo === 'prioridad' && <small className="etq">PRIORIDAD</small>}
-                  {r.texto}
-                </span>
-                {'detalle' in r && r.detalle && <small>{r.detalle}</small>}
-              </a>
-              {r.tipo === 'agenda' && <a className="btn chico" href={r.item.ruta ?? '#/'}>Ir</a>}
-            </li>
-          ))}
-        </ul>
+        <ul className="midia-lista">{principales.map(fila)}</ul>
+      )}
+      {extra.length > 0 && (
+        <div className="midia-extra">
+          <button type="button" className="midia-extra-cab" onClick={() => setVerExtra((x) => !x)} aria-expanded={verExtra}>
+            <span>Extra · {extra.length - extraHechas} más para hoy</span><b>{verExtra ? '▴' : '▾'}</b>
+          </button>
+          {verExtra && <ul className="midia-lista">{extra.map(fila)}</ul>}
+        </div>
+      )}
+      {escribe && veModulo(perfil, 'tablero') && (
+        <form className="midia-anotar" onSubmit={anotar}>
+          <span aria-hidden="true">+</span>
+          <input id="midia-linea" aria-label="Anotar algo para hacer" value={linea} onChange={(e) => setLinea(e.target.value)} placeholder="Anotar: llamar a Manu mañana 10 alta" autoComplete="off" enterKeyHint="done" />
+          {linea.trim() && <button type="submit" className="btn chico btn-primario" disabled={!vista.titulo}>Anotar</button>}
+          {linea.trim() && vista.titulo && (
+            <small className="midia-anotar-vista">
+              {[vista.titulo, vista.fecha && vista.fecha !== h ? fechaCorta(vista.fecha) : 'hoy', vista.hora, vista.prioridad !== 'media' ? vista.prioridad : null, vista.categoria].filter(Boolean).join(' · ')}
+            </small>
+          )}
+        </form>
       )}
       <footer className="midia-pie">
-        {ocultos > 0 && <button type="button" className="btn chico" onClick={() => setVerTodo(true)}>Ver {ocultos} más</button>}
-        {verTodo && renglones.length > MAX_VISTOS && <button type="button" className="btn chico" onClick={() => setVerTodo(false)}>Ver menos</button>}
         {veModulo(perfil, 'tablero') && <button type="button" className="btn chico" onClick={() => abrirCortina()}>▾ Pendientes</button>}
         <a className="btn chico" href="#/dia">Mi día completo</a>
       </footer>
+      <Modal titulo={abiertaT?.titulo ?? 'Tarea'} abierto={!!abierta} onCerrar={() => setAbierta(null)}>
+        {abierta && <HojaCorta id={abierta} onCerrar={() => setAbierta(null)} />}
+      </Modal>
     </section>
   );
 }
