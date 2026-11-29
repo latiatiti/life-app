@@ -34,6 +34,14 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    fecha: '2026-11-29', area: 'WhatsApp', titulo: 'El puente de WhatsApp ya no se queda trabado',
+    que: [
+      'Después de un corte de internet el puente podía quedar "conectando" para siempre: ahora a los 90 s tira ese intento y prueba de nuevo solo.',
+      'Tocar Conectar en LIFE arranca un intento nuevo aunque el anterior siga dando vueltas.',
+      'Al reiniciar la compu vuelve a conectar sin pedir QR, y corre en segundo plano con un punto verde en la bandeja.',
+    ],
+  },
+  {
     fecha: '2026-11-28', area: 'Tablero', titulo: 'Tareas sin troncho', nube: true,
     que: [
       '"Para hacer hoy" muestra 5 principales para intentar cumplirlas; lo demás queda en "Extra", plegado, y se puede seguir haciendo.',
