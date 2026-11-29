@@ -18,7 +18,7 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
-    fecha: '2026-11-29', area: 'Plata', titulo: 'Amigos y deudas en el Inicio', pr: 0,
+    fecha: '2026-11-29', area: 'Plata', titulo: 'Amigos y deudas en el Inicio', pr: 52,
     que: [
       'Diseño de Sapires: tarjeta "Amigos" con dos grupos, Te deben y Vos debés, cada uno con su total. Lo que debés vos va en naranja con una línea al costado.',
       'Compu: columna derecha, abajo del uso. Celu: al final del Inicio.',
