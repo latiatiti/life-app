@@ -1,12 +1,17 @@
 import { useState } from 'react';
+import { comparteElegido } from '../../core/auth';
 import { crear, eliminar, modificar, useTabla } from '../../core/db';
 import { confirmar } from '../../ui/Deshacer';
 import { Campo, Icono, Tarjeta } from '../../ui/ui';
 import { armarPersonas, claveDe, type Persona, type PersonaCfg, TPER } from './modelo';
 
 /** Suma una persona nueva (con clave única) y devuelve su clave. */
-export async function sumarPersona(nombre: string, filas: PersonaCfg[], cuenta: string | null = null): Promise<string> {
+export async function sumarPersona(nombre: string, guardadas: PersonaCfg[], cuenta: string | null = null): Promise<string> {
   const limpio = nombre.trim();
+  const filas = [...guardadas];
+  // La persona que eligió en la configuración inicial se guarda primero, así no desaparece de la lista.
+  const comparte = comparteElegido();
+  if (!filas.length && comparte) filas.push(await crear<PersonaCfg>(TPER, { nombre: comparte, clave: 'ulises', cuenta: null, orden: 1, activa: true }));
   const ya = filas.find((p) => p.nombre.toLowerCase() === limpio.toLowerCase());
   if (ya) {
     if (ya.activa === false) await modificar<PersonaCfg>(TPER, ya.id, { activa: true });

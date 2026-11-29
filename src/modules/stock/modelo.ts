@@ -1,3 +1,4 @@
+import { comparteElegido } from '../../core/auth';
 import { crear, type Fila, modificar, useTabla } from '../../core/db';
 import { diasEntre, hoy } from '../../core/format';
 
@@ -61,7 +62,11 @@ export interface Personas {
   nombre: (k: Persona | null | undefined) => string;
 }
 
-export function armarPersonas(filas: PersonaCfg[]): Personas {
+export function armarPersonas(guardadas: PersonaCfg[]): Personas {
+  // Sin lista propia todavía: si en la configuración inicial dijo con quién comparte, va esa persona (clave 'ulises').
+  const comparte = comparteElegido();
+  const filas: PersonaCfg[] = guardadas.length || !comparte ? guardadas
+    : [{ id: 'bienvenida', nombre: comparte, clave: 'ulises', cuenta: null, orden: 1, activa: true } as PersonaCfg];
   const otras = filas.filter((p) => p.activa !== false).sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre));
   const mapa: Record<string, string> = { yo: 'Yo', compartido: otras.length > 1 ? 'Entre todos' : 'Los dos' };
   for (const p of filas) mapa[p.clave] = p.nombre;

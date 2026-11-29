@@ -447,7 +447,7 @@ const LUGAR_DE_BLOQUE: Record<string, Lugar> = {
 
 /**
  * Cerrar la compra compartida: guarda la compra con quién lleva qué, los precios que anotaste,
- * suma cada cosa al stock de su dueño (Yo, Ulises o Los dos) y, si pagaste vos, anota el gasto.
+ * suma cada cosa al stock de su dueño (Yo, con quien compartís o Los dos) y, si pagaste vos, anota el gasto.
  */
 export async function cerrarCarrito(d: {
   carrito: Carrito; super: Super | null; items: Item[]; productos: Producto[]; total: number; pago: Persona;

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { usePerfil, puedeEscribir, veModulo } from './core/auth';
+import { debeHacerBienvenida, usePerfil, puedeEscribir, veModulo } from './core/auth';
+import { Bienvenida } from './modules/ajustes/Bienvenida';
 import { almacen, contarLocales, noSubirDatosLocales, subirDatosLocales } from './core/db';
 import { MODULOS } from './core/registry';
 import type { Modulo } from './core/types';
@@ -7,6 +8,8 @@ import { useRuta } from './core/router';
 import { BotonCargar } from './hub/Cargar';
 import { Hub } from './hub/Hub';
 import { CortinaPendientes, PestanaPendientes } from './modules/tablero/Cortina';
+import { BurbujaPendientes } from './modules/tablero/Burbuja';
+import { ChequeoEnVivo } from './modules/dia/Chequeo';
 import { BarraActividad, useHayBarra } from './ui/Actividad';
 import { Avisos } from './ui/Avisos';
 import { AvisoDeshacer, VentanaConfirmar } from './ui/Deshacer';
@@ -70,6 +73,8 @@ export function App() {
   const Componente = pantalla?.componente;
   const [verMas, setVerMas] = useState(false);
   const [verPestanas, setVerPestanas] = useState(false);
+  // Cuenta nueva: la configuración inicial aparece sola (si la cierra, vuelve a aparecer la próxima vez que entre).
+  const [bienvenidaCerrada, setBienvenidaCerrada] = useState(false);
 
   const secciones = armarSecciones(visibles);
   const seccion = secciones.find((x) => x.pestanas.some((p) => p.modulo === modulo?.id));
@@ -135,6 +140,8 @@ export function App() {
         </button>
       </nav>
 
+      {debeHacerBienvenida(perfil) && !bienvenidaCerrada && <Bienvenida onListo={() => setBienvenidaCerrada(true)} />}
+
       <MenuLife abierto={menu.abierto} onCerrar={menu.cerrar} secciones={secciones} actual={actual} ruta={ruta} />
 
       {seccion && (
@@ -178,8 +185,11 @@ export function App() {
       </main>
 
       {/* Pendientes a mano desde cualquier pantalla: cursor arriba (compu) o arrastrar desde arriba / pestañita (celu) */}
+      {/* Burbuja flotante: se arrastra, se agranda al pasar el cursor y despliega el Tablero */}
+      {visibles.some((m) => m.id === 'tablero') && <BurbujaPendientes ocultar={idModulo === 'tablero'} />}
       {visibles.some((m) => m.id === 'tablero') && <CortinaPendientes escribe={puedeEscribir(perfil)} ocultarPestana={idModulo === 'tablero'} />}
       <Avisos />
+      <ChequeoEnVivo />
       <BarraActividad />
       <AvisoDeshacer />
       <VentanaConfirmar />

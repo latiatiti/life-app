@@ -18,6 +18,91 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-11-29', area: 'Cuentas', titulo: 'Configuración inicial para cada cuenta', pr: 35, nube: true,
+    que: [
+      'Toda cuenta nueva arranca con una encuesta corta: elige qué áreas usa (plata, día, entreno, comida, casa…) y contesta una pantalla por área. Todo se puede saltear.',
+      'Solo carga cosas genéricas (lugares de plata, fijos, semana tipo, rutina de inicio, metas por peso, básicos). Nada de datos de otra persona.',
+      'Lo que no se configuró dice "A configurar" con su botón, en la sección y en su tarjeta del Inicio.',
+      'El menú muestra solo las áreas elegidas. Se repite desde Ajustes → Configuración inicial.',
+    ],
+  },
+  {
+    fecha: '2026-11-29', area: 'Tablero', titulo: 'Burbuja flotante de pendientes',
+    que: [
+      'Una viñetita con tus pendientes flota en todas las pantallas. La agarrás y la llevás a donde quieras: queda pegada al costado y se acuerda dónde la dejaste.',
+      'En la compu, al pasar el cursor se agranda y muestra lo primero que tenés. Con un clic (o un toque en el celu) se despliega el Tablero completo encima de lo que estás viendo.',
+    ],
+  },
+  {
+    fecha: '2026-11-29', area: 'WhatsApp', titulo: 'El puente de WhatsApp ya no se queda trabado',
+    que: [
+      'Después de un corte de internet el puente podía quedar "conectando" para siempre: ahora a los 90 s tira ese intento y prueba de nuevo solo.',
+      'Tocar Conectar en LIFE arranca un intento nuevo aunque el anterior siga dando vueltas.',
+      'Al reiniciar la compu vuelve a conectar sin pedir QR, y corre en segundo plano con un punto verde en la bandeja.',
+    ],
+  },
+  {
+    fecha: '2026-11-28', area: 'Tablero', titulo: 'Tareas sin troncho', nube: true,
+    que: [
+      '"Para hacer hoy" muestra 5 principales para intentar cumplirlas; lo demás queda en "Extra", plegado, y se puede seguir haciendo.',
+      'Cada tarea es una línea: qué es, el paso de ahora y un solo dato. Al tocarla, una hoja corta con ✓ Hecho, ▶ Paso hecho y ⏰ Otro día; el resto en "Más detalles".',
+      '"Contame qué hiciste": escribís cómo te fue y la tarea se actualiza sola (tilda pasos, suma lo que falta, pone la fecha y lo anota). Primero lo entienden reglas en el teléfono; si no, un ayudante gratis (Groq, después OpenRouter, después Gemini). Siempre con Aplicar y DESHACER.',
+      'Anotar en una línea abajo de la lista: "llamar a Manu mañana 10 alta #pagos".',
+    ],
+  },
+  {
+    fecha: '2026-11-28', area: 'Tablero', titulo: 'Tareas que se abren en el Inicio',
+    que: [
+      'En "Para hacer hoy", tocar una tarea la abre en una hoja encima del Inicio, sin ir al Tablero.',
+      'Ahí mismo cambiás etapa, prioridad, fecha, nota y pasos, anotás cómo va o la tildás. "Ver en el Tablero completo" lleva al Tablero si lo necesitás.',
+    ],
+  },
+  {
+    fecha: '2026-11-27', area: 'Base', titulo: 'Tu equipo en el Inicio', nube: true,
+    que: [
+      'En la compu, el Inicio tiene una columna a la izquierda con Zonka, Gonzalito, Sapires y Lupita, y debajo Accesos y Mensajes. En el celu, una tira arriba que se desliza.',
+      'Cada agente tiene su marca, que se mueve solo cuando te trajo algo nuevo, con el número de propuestas.',
+      'Al tocarlo: lo nuevo con Sí / No / Cambiar (con Sí te pregunta prioridad y fecha antes de ir al Tablero), pedirle algo ahí mismo y qué está haciendo.',
+      'Lo que le pedís lo hace Claude la próxima vez que le hables.',
+      'Se suman Timón (lleva tu día: Arranque, cuadrar la plata de cada cuenta, pendientes quietos) y Morfi (comida y agua).',
+      'Nubecitas: cada agente te pregunta algo corto con su botón (¿comiste algo?, +1 vaso, ¿es lo que tenés en la cuenta?, ¿cómo va esta tarjeta?). Como mucho 3 a la vez, "Ahora no" las calla 3 horas y de noche no molestan.',
+
+      'Las nubecitas se resuelven ahí mismo: "No, corregir" te pide el saldo real y hace el ajuste; "Demorada" te pregunta para cuándo; "Trabada", qué la traba (con DESHACER).',
+      '▶ Poner a trabajar: el equipo mira tus números y te deja propuestas, con Groq gratis (OpenRouter de repuesto) y tope de 60 por día. En la compu, Programar elige días y hora.',
+      'Columna derecha "Uso de hoy": un círculo por agente con su nombre, el del equipo contra el tope y los 3 usos de Claude; se pone naranja y rojo a medida que se llena. En el celu, una tira chica.',
+      'Panel → Motores: prender o apagar cada motor, su clave (no se vuelve a ver), topes y quién usa qué.',
+      'Gonzalito pasa a llamarse Técnico: seguridad y funcionamiento del sistema, con Claude (y los gratis si hace falta).',
+    ],
+  },
+  {
+    fecha: '2026-11-27', area: 'Base', titulo: 'Panel de agentes', nube: true,
+    que: [
+      'Panel → Agentes: tu equipo (Zonka, Lupita, Sapires, Gonzalito y los hilos que programan) y qué está haciendo cada uno ahora.',
+      'Tareas en relevo: cada tarea pasa por estaciones (planifica, hace, controla, seguridad y tu OK). Si el control la devuelve, se ve cuántas vueltas lleva.',
+      'Para vos: las propuestas de los agentes con Sí, No o Cambiar. Con Sí quedan en el Tablero, en Ideas de desarrollo.',
+      'Cuando algo espera tu OK te aparece en Para resolver del Inicio. Los agentes anotan su avance solos con el conector.',
+    ],
+  },
+  {
+    fecha: '2026-11-26', area: 'Día', titulo: 'Chequeo de la mañana y de la noche', nube: true,
+    que: [
+      'Arriba del Inicio, dos tarjetas: ☀ Arranque y ☾ Cierre. Siempre se ve si lo hiciste (✓ con la hora) o si falta.',
+      'Arranque (5 pasos, ~40 s): cuánto dormiste, con cuánta pila arrancás, cómo está el cuerpo (tocás la figura: cargado o duele, síntomas y peso), si el plan de hoy se mantiene y tus 3 prioridades.',
+      'Cierre (6 pasos, ~1 min): agua por vasos, comida, qué hiciste (tilda en el Día y el Tablero), gastos sin cargar, cómo fue el día y algo para mañana.',
+      'Cada dato va a su lugar de siempre (agua a Comida, gastos a Plata, prioridades al Día, lo de mañana al Tablero). El gym ya viene con el sueño, la energía y el dolor de la mañana.',
+      'Cada chequeo suma 30 XP. Si te interrumpen, se minimiza y lo retomás con "Volver".',
+    ],
+  },
+  {
+    fecha: '2026-11-26', area: 'Diseño', titulo: 'Inicio para llevar el día', pr: 41,
+    que: [
+      'Arriba del Inicio, "Para hacer hoy": las prioridades del día, los pendientes de hoy o atrasados, lo que está en marcha o es de prioridad alta y los vencimientos, todo en una lista para ir tildando.',
+      'Una barra muestra cuánto llevás hecho del día; lo que tildás acá queda tildado en el Día y en el Tablero.',
+      'Al costado (abajo en el celu): botón directo al sistema de la sodería, Pendientes y WhatsApp, y los mensajes sin leer.',
+      'Los accesos se eligen en Ajustes → Accesos del Inicio.',
+    ],
+  },
+  {
     fecha: '2026-11-24', area: 'Tablero', titulo: 'Pendientes a mano desde cualquier pantalla', pr: 40,
     que: [
       'En la compu, pasá el cursor por la pestaña ancha "Pendientes" de arriba y baja al toque, casi hasta abajo; al sacar el cursor por debajo se guarda sola.',
