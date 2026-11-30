@@ -18,6 +18,14 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-11-30', area: 'Base', titulo: 'Morfi y Zonka con base firme de libros y estudios', nube: true,
+    que: [
+      'Morfi tiene una biblioteca de nutrición: proteína, calorías para ganar músculo, agua con calor, sal, fibra, creatina y las Guías Alimentarias Argentinas, cada cifra con su libro o estudio.',
+      'Zonka tiene la de entrenamiento: series por semana, cercanía al fallo, descansos, recorrido, progresión, descargas, pausas, sueño y dolor.',
+      'Cuando los ponés a trabajar o les preguntás algo, contestan apoyados en esa base y nombran la fuente entre corchetes.',
+    ],
+  },
+  {
     fecha: '2026-11-29', area: 'Cuentas', titulo: 'Configuración inicial para cada cuenta', pr: 35, nube: true,
     que: [
       'Toda cuenta nueva arranca con una encuesta corta: elige qué áreas usa (plata, día, entreno, comida, casa…) y contesta una pantalla por área. Todo se puede saltear.',

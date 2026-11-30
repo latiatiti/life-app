@@ -36,7 +36,8 @@ proyecto. Mapa de agentes: `docs/agentes/mapa-agentes.md`.
 - *RICE* (alcance, impacto, confianza, esfuerzo) y *Kano* para ordenar propuestas.
 - *Lean / experimento mínimo*: probar con la versión más chica que responda la pregunta.
 
-**Entrenamiento (ciencia del ejercicio)**
+**Entrenamiento (ciencia del ejercicio)** — detalle con cifras y referencias en
+`docs/agentes/biblioteca/zonka-entrenamiento.md` (base firme; la comida, en `morfi-nutricion.md`).
 - *Posicionamientos del ACSM y la NSCA* para fuerza e hipertrofia.
 - *Volumen por músculo*: ~10–20 series semanales efectivas (Schoenfeld; puntos de referencia
   MEV/MAV/MRV de Israetel), progresión doble, cercanía al fallo con RIR/RPE (Helms, Zourdos).
