@@ -108,6 +108,7 @@ export function describirSemana(s: SemanaCiclo): string {
  * En mancuernas el valor es por mano.
  */
 const RELACIONES: Array<[RegExp, number]> = [
+  [/fondos con peso/, 0.22],
   [/peso muerto convencional/, 0.7],
   [/peso muerto rumano con mancuernas/, 0.18],
   [/peso muerto rumano/, 0.5],
@@ -136,6 +137,7 @@ const RELACIONES: Array<[RegExp, number]> = [
   [/curl de bíceps con barra|curl con barra z|curl predicador/, 0.2],
   [/curl (alternado|martillo|inclinado)/, 0.08],
   [/curl en polea/, 0.18],
+  [/curl con mochila/, 0.07],
   [/press francés/, 0.18],
   [/extensión (de tríceps|por encima)/, 0.2],
   [/remo al mentón/, 0.25],

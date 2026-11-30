@@ -28,6 +28,15 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    fecha: '2026-11-29', area: 'Plata', titulo: 'Amigos y deudas en el Inicio', pr: 52,
+    que: [
+      'Diseño de Sapires: tarjeta "Amigos" con dos grupos, Te deben y Vos debés, cada uno con su total. Lo que debés vos va en naranja con una línea al costado.',
+      'Compu: columna derecha, abajo del uso. Celu: al final del Inicio.',
+      'Tocar a un amigo abre su cuenta con el saldo después de cada cosa, y ahí mismo: Me debe, Le debo, Me pagó, Le pagué, y su WhatsApp a mano.',
+      'Usa la cuenta con amigos que ya estaba en la nube (Ulises, Chris, Manu, Gena…). Los que quedaron a mano se ven en una línea abajo.',
+    ],
+  },
+  {
     fecha: '2026-11-29', area: 'Cuentas', titulo: 'Configuración inicial para cada cuenta', pr: 35, nube: true,
     que: [
       'Toda cuenta nueva arranca con una encuesta corta: elige qué áreas usa (plata, día, entreno, comida, casa…) y contesta una pantalla por área. Todo se puede saltear.',
@@ -94,6 +103,22 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    fecha: '2026-11-27', area: 'Diseño', titulo: 'Listas nuevas: empieza por Movimientos',
+    que: [
+      'Pieza nueva para todas las listas: una sola superficie, ícono con el color de la categoría y el monto alineado a la derecha.',
+      'Los ingresos se ven en verde con "+"; cada día muestra su total arriba.',
+      'Lista vacía que invita: muestra cómo se va a ver y trae el botón para cargar lo primero.',
+    ],
+  },
+  {
+    fecha: '2026-11-27', area: 'Diseño', titulo: 'Línea del día en el Arranque',
+    que: [
+      'En el paso Plan del Arranque, tu día como línea de tiempo: arriba "Ahora" con lo que falta en grande, la barra de avance y qué sigue.',
+      'Cada bloque con su ícono y su color de tipo, la hora a la izquierda y lo que dura alineado a la derecha; lo que ya pasó se apaga.',
+      'Es una pieza nueva para toda la app (src/ui/LineaDia.tsx): después la usan el Día, Mi día y la Cortina.',
+    ],
+  },
+  {
     fecha: '2026-11-26', area: 'Día', titulo: 'Chequeo de la mañana y de la noche', nube: true,
     que: [
       'Arriba del Inicio, dos tarjetas: ☀ Arranque y ☾ Cierre. Siempre se ve si lo hiciste (✓ con la hora) o si falta.',
@@ -120,6 +145,23 @@ export const NOVEDADES: Novedad[] = [
       'Arriba de todo, "Hoy": cómo va tu día, comida, agua, entreno y plata, cada uno con su barra.',
       'Adentro: lo que estás haciendo ahora con su paso, tus pendientes por etapa con ◀ ▶ para moverlos, y anotar al toque.',
       'No cambia la pantalla en la que estás: cerrás la cortina y seguís donde estabas.',
+    ],
+  },
+  {
+    fecha: '2026-11-23', area: 'Casa', titulo: 'Personas propias en compras y en casa', pr: 39, nube: true,
+    que: [
+      '"¿Para quién?" ya no es fijo (Yo / Ulises / Los dos): sumás a quien quieras con el + del escáner o en Ajustes → Con quién compartís compras.',
+      'Cada persona puede llevar su usuario de LIFE, para cruzar compras entre cuentas más adelante.',
+      'Con dos o más personas aparece "Entre todos": se divide en partes iguales entre vos y quienes tienen cosas en esa compra.',
+      'Quién pagó puede ser cualquiera de la lista, y la cuenta dice quién le debe a quién.',
+    ],
+  },
+  {
+    fecha: '2026-11-23', area: 'Casa', titulo: 'Coto se suma a los precios online', pr: 39, nube: true,
+    que: [
+      'Buscar un producto o escanear un código ahora trae también el precio de Coto (con foto), además de Carrefour, Vea y Jumbo.',
+      'Toma los descuentos directos de Coto (ej. "20 % Dto"); los 2x1 y "2do al 70 %" no, porque dependen de llevar más de uno.',
+      'Es el precio de la web de Coto, uno para todo el país: el del hiper de Mendoza puede variar un poco.',
     ],
   },
   {
