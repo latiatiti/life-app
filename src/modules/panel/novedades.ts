@@ -18,6 +18,15 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-11-30', area: 'Base', titulo: 'Cerebro de LIFE (primera parte) y Timón más tranquilo', nube: true,
+    que: [
+      'El saber firme de cada agente quedó escrito con sus fuentes: Morfi (nutrición), Zonka (hipertrofia, biomecánica y sueño) y Timón (plata y pendientes).',
+      'En cada ronda del equipo, Morfi, Zonka y Timón reciben ese saber antes de proponer, así no inventan números.',
+      'Timón pregunta la plata cada tanto: una cuenta por vez, al menos 3 días entre preguntas, y suma "Ahora no puedo fijarme".',
+      'Si el equipo no tiene motor (falta la clave de Groq), "A trabajar" lo dice claro con el link a Motores.',
+    ],
+  },
+  {
     fecha: '2026-11-29', area: 'Cuentas', titulo: 'Configuración inicial para cada cuenta', pr: 35, nube: true,
     que: [
       'Toda cuenta nueva arranca con una encuesta corta: elige qué áreas usa (plata, día, entreno, comida, casa…) y contesta una pantalla por área. Todo se puede saltear.',

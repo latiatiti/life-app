@@ -178,6 +178,10 @@ function PonerATrabajar({ celu }: { celu: boolean }) {
       const r: ResultadoRonda = await ponerATrabajar();
       const claude = r.agentes.filter((a) => a.estado === 'para Claude').length;
       const errores = r.agentes.filter((a) => a.estado === 'error').length;
+      // Sin clave de Groq/OpenRouter nadie puede pensar: decirlo claro en vez de "0 propuestas".
+      if (!r.propuestas && errores && r.agentes.filter((a) => a.estado === 'error').every((a) => /falta la clave|No hay motores/i.test(a.error ?? ''))) {
+        setRes('SIN_MOTOR'); setEstado('quieto'); return;
+      }
       setRes(`Trajeron ${r.propuestas} ${r.propuestas === 1 ? 'propuesta' : 'propuestas'} · ${r.usados} de ${r.tope} hoy${claude ? ' · el Técnico quedó para Claude' : ''}${errores ? ` · ${errores} no pudieron (mirá Motores)` : ''}`);
     } catch (e) { setRes((e as Error).message); }
     setEstado('quieto');
@@ -191,7 +195,9 @@ function PonerATrabajar({ celu }: { celu: boolean }) {
         </button>
         {!celu && <button type="button" className="btn chico" onClick={() => setProgramando(true)} title="Elegir días y hora">Programar</button>}
       </div>
-      {(res || programada) && <span className="eq-ronda-res">{res || programada}</span>}
+      {res === 'SIN_MOTOR'
+        ? <span className="eq-ronda-res">El equipo no tiene motor todavía: falta cargar la clave de Groq. <a href="#/panel/motores">Cargarla en Motores</a></span>
+        : (res || programada) && <span className="eq-ronda-res">{res || programada}</span>}
       <Modal titulo="Programar al equipo" abierto={programando} onCerrar={() => setProgramando(false)}>
         <Programar ronda={ronda} onListo={() => setProgramando(false)} />
       </Modal>

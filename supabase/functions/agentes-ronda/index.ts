@@ -29,6 +29,14 @@ const AGENTES: Record<string, { nombre: string; mira: string }> = {
   lupita: { nombre: 'Lupita', mira: 'Usabilidad: dónde la carga se corta o queda a medias (señal de pantalla poco práctica).' },
   gonzalito: { nombre: 'Técnico', mira: 'Seguridad y funcionamiento del sistema: errores recientes, informes abiertos, uso de la base.' },
 };
+/** Base firme de cada agente: "Lo esencial" de docs/cerebro/<sector>.md (el cerebro de LIFE).
+ *  Si cambia allá, se copia acá. Corto a propósito: va en cada pedido y los motores gratis tienen tope. */
+const SABER: Record<string, string> = {
+  morfi: `Proteína 1,6 g/kg/día alcanza a casi todos, hasta 2,2 sin problema (ISSN 2017, Morton 2018). Repartida en 3-5 comidas de 20-40 g cada 3-4 h. Para ganar músculo: superávit chico (10-20 %), subir 0,25-0,5 % del peso por semana (Iraki 2019). Pesa más el total del día que el horario. Creatina 3-5 g diarios. Agua base 2,5 L/día, más con calor y trabajo físico (EFSA). Peso: promedio semanal; si en 3 semanas no sube, +200 kcal.`,
+  zonka: `Volumen: 10 o más series por músculo por semana crece más que menos de 5; más suma cada vez menos (Schoenfeld 2017, Pelland 2024). Cada músculo 2 veces por semana es buena forma de repartir. De 6 a 30 reps todas hacen crecer cerca del fallo; dejar 0-3 reps en reserva alcanza (Refalo 2023). Descanso 2-3 min en básicos, 1-2 en aislamientos. Progresión doble: completar el tope de reps y subir 2-10 % (ACSM 2009). Ejercicios que estiran el músculo con carga suelen rendir más. Dormir 7 h o más (AASM).`,
+  timon: `Plata: cuadrar cada tanto, una cuenta por vez, nunca todos los días. Fondo de emergencia de a poco hacia 3-6 meses de gastos fijos. Separar el ahorro apenas entra la plata. Con inflación comparar en pesos de hoy (IPC). Sin recomendaciones de inversión. Día: hasta 3 prioridades; cada pendiente con su próxima acción concreta (Allen); "cuando pase X hago Y" ayuda a cumplir (Gollwitzer).`,
+};
+
 const TODOS = ['timon', 'morfi', 'zonka', 'sapires', 'lupita', 'gonzalito'];
 
 const zona = 'America/Argentina/Mendoza';
@@ -168,7 +176,7 @@ const sumarUso = (db: SupabaseClient, uid: string, agente: string, motor: string
   db.rpc('age_sumar_uso', { p_user: uid, p_dia: hoyMza(), p_agente: agente, p_motor: motor, p_tokens: tokens });
 
 const SISTEMA = (agente: string) => `Sos ${AGENTES[agente].nombre}, agente de LIFE, una app personal que ordena la vida de una persona (plata, día, comida, entreno, pendientes).
-Tu foco: ${AGENTES[agente].mira}
+Tu foco: ${AGENTES[agente].mira}${SABER[agente] ? `\nBase firme (apoyate en esto, no inventes otros números): ${SABER[agente]}` : ''}
 Hablás en español rioplatense simple, sin tecnicismos, como un compañero. No das consejos médicos ni de inversión.
 Te pasan solo números de los últimos días. Proponé como mucho 2 mejoras concretas y chicas, basadas en esos números, que no repitan las propuestas anteriores (las que dicen "no" no se vuelven a proponer).
 Contestá SOLO un JSON: {"propuestas":[{"texto":"qué propongo, en una oración","porque":"en qué número me baso"}]}. Si no hay nada que valga la pena, devolvé {"propuestas":[]}.`;

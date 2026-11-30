@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { leerStorage, escribirStorage } from '../core/config';
 import { crear, modificar } from '../core/db';
-import { dinero, hoy, sumarDias } from '../core/format';
+import { dinero, diasEntre, hoy, sumarDias } from '../core/format';
 import type { Pieza } from '../ui/piezas';
 import { TA, useComidas, useExtras, useMetas, type Extra } from '../modules/alimentacion/modelo';
 import { abrirChequeo } from '../modules/dia/chequeo';
@@ -25,6 +25,11 @@ export interface Nube { clave: string; agente: string; tipo: string; texto: stri
 
 const CALLADAS = 'life.nubes.calladas';
 const CUADRES = 'life.timon.cuadres';
+/** Cuadrar la plata es "cada tanto" (pedido de ella 2026-11-30: no todos los días ni todas las cuentas):
+ *  una cuenta por vez, la que hace más que no se mira, y entre una pregunta y otra al menos estos días. */
+const CUADRE_CADA_CUENTA = 7;
+const CUADRE_ENTRE_PREGUNTAS = 3;
+const POSTERGADO = '_postergado';
 const VASO = 500;
 const HORAS_CALLADA = 3;
 
@@ -70,14 +75,23 @@ export function useNubes(abrirAgente: (id: string) => void, abrirComida: () => v
   }
   const quieta = tarjetas.filter(estaQuieta).sort((a, b) => diasQuieta(b) - diasQuieta(a))[0];
   const cuadres = leer<Record<string, string>>(CUADRES, {});
-  const cuenta = cuentas.filter((c) => !c.archivada && cuadres[c.id] !== f)[0];
+  const fechas = Object.values(cuadres).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x));
+  const ultimaPregunta = fechas.sort().at(-1);
+  const tocaCuadrar = !ultimaPregunta || diasEntre(ultimaPregunta, f) >= CUADRE_ENTRE_PREGUNTAS;
+  const cuenta = !tocaCuadrar ? undefined : cuentas
+    .filter((c) => !c.archivada && (!cuadres[c.id] || diasEntre(cuadres[c.id], f) >= CUADRE_CADA_CUENTA))
+    .sort((a, b) => (cuadres[a.id] ?? '').localeCompare(cuadres[b.id] ?? ''))[0];
   if (cuenta && h >= 10) {
     const saldo = saldoCuenta(cuenta, movs);
     const marcar = () => { const c = leer<Record<string, string>>(CUADRES, {}); c[cuenta.id] = f; escribirStorage(CUADRES, JSON.stringify(c)); };
     agregar({ clave: `cuadre-${cuenta.id}-${f}`, agente: 'timon', tipo: 'Plata · cuadrar', peso: 2,
       texto: `En LIFE ${cuenta.nombre} dice ${dinero(saldo, cuenta.moneda)}. ¿Es lo que tenés?`,
       botones: [
-        { texto: 'Sí, igual', principal: true, listo: 'Cuadrado hoy ✓', hacer: marcar },
+        { texto: 'Sí, igual', principal: true, listo: 'Cuadrado ✓ · vuelvo a preguntar en una semana', hacer: marcar },
+        // No siempre tiene a mano el saldo: "Ahora no puedo" la corre unos días sin tocar nada.
+        { texto: 'Ahora no puedo fijarme', listo: 'Te pregunto en unos días', hacer: () => {
+          const c = leer<Record<string, string>>(CUADRES, {}); c[POSTERGADO] = f; escribirStorage(CUADRES, JSON.stringify(c));
+        } },
         { texto: 'No, corregir', pieza: { tipo: 'numero', pregunta: `¿Cuánto tenés de verdad en ${cuenta.nombre}?`, inicial: saldo, prefijo: '$',
           aplicar: async (real) => {
             const dif = Math.round((real - saldo) * 100) / 100;
