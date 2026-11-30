@@ -48,6 +48,8 @@ export async function guardarBienvenida(respuestas: Bienvenida, nombre?: string)
 
 /** Con quién reparte compras (Compras: "Yo / <nombre> / Los dos"). Lo eligió en la configuración inicial. */
 export const nombreCompartido = () => (perfil?.bienvenida?.comparte ?? '').trim() || 'La otra persona';
+/** Lo mismo pero vacío si no lo eligió (para no inventar una persona). */
+export const comparteElegido = () => (perfil?.bienvenida?.comparte ?? '').trim();
 
 /** Cuenta nueva que todavía no hizo la configuración inicial: se le muestra sola al entrar. */
 export const debeHacerBienvenida = (p: Perfil) => p.bienvenida_at === null && puedeEscribir(p);
