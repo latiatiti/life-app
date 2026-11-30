@@ -18,6 +18,15 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-11-30', area: 'Plata', titulo: 'Viaje: pasajes, alojamiento y deudas con los del viaje', nube: true,
+    que: [
+      'Sección nueva Viaje (diseño de Sapires, "Ficha"): a dónde, fechas, quiénes van y tres cifras: cuánto te sale, cuánto pagaste y cuánto les debés.',
+      'Gastos del viaje (pasaje, alojamiento…) con tu parte, lo pagado y a quién; en pesos o dólares, y "a completar" si falta el monto.',
+      'Las deudas no se copian: salen de Amigos. "Le pagué" desde acá queda anotado allá.',
+      'Lista "Para completar" para lo que todavía no sabemos, datos sueltos (vuelos, escala) y las fechas en la agenda.',
+    ],
+  },
+  {
     fecha: '2026-11-29', area: 'Plata', titulo: 'Amigos y deudas en el Inicio', pr: 52,
     que: [
       'Diseño de Sapires: tarjeta "Amigos" con dos grupos, Te deben y Vos debés, cada uno con su total. Lo que debés vos va en naranja con una línea al costado.',

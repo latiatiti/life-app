@@ -68,12 +68,16 @@ export function usePerfil(): Perfil {
   return useSyncExternalStore((fn) => { oyentes.add(fn); return () => oyentes.delete(fn); }, () => perfil) ?? PERFIL_LOCAL;
 }
 
+/** Áreas que se eligen en la configuración inicial (mismos ids que AREAS de ajustes/inicio.ts). Un módulo que no está acá
+ * (ej. Viaje) no depende de esa elección: se ve si el plan lo permite. */
+const AREAS_ELEGIBLES = ['dia', 'economia', 'pagos', 'tablero', 'entrenamiento', 'alimentacion', 'stock', 'compras', 'whatsapp'];
+
 export const puedeEscribir = (p: Perfil) => p.activo && p.rol !== 'lector';
 /** Ajustes lo ve todo el mundo; el Panel, solo la superadmin; el resto, según el plan (modulos) y las áreas que eligió en la configuración inicial. */
 export const veModulo = (p: Perfil, id: string) =>
   id === 'ajustes' ? true
   : id === 'panel' ? p.rol === 'superadmin' && p.activo
-  : (!p.modulos || p.modulos.includes(id)) && (!p.bienvenida?.areas?.length || p.bienvenida.areas.includes(id));
+  : (!p.modulos || p.modulos.includes(id)) && (!p.bienvenida?.areas?.length || !AREAS_ELEGIBLES.includes(id) || p.bienvenida.areas.includes(id));
 
 async function cargarPerfil(s: Session) {
   if (!supabase) return;
