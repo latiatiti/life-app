@@ -12,6 +12,7 @@ import { BurbujaPendientes } from './modules/tablero/Burbuja';
 import { ChequeoEnVivo } from './modules/dia/Chequeo';
 import { BarraActividad, useHayBarra } from './ui/Actividad';
 import { Avisos } from './ui/Avisos';
+import { Protegido } from './ui/Protegido';
 import { AvisoDeshacer, VentanaConfirmar } from './ui/Deshacer';
 import { BotonInformar, Tropiezo, VentanaInformar } from './ui/Informar';
 import { Icono, Modal } from './ui/ui';
@@ -179,7 +180,7 @@ export function App() {
               <Tropiezo key={ruta}><Componente /></Tropiezo>
             </>
           ) : (
-            <Hub abrirMenu={menu.abrir} />
+            <Protegido nombre="el Inicio" clave={ruta}><Hub abrirMenu={menu.abrir} /></Protegido>
           )}
         </div>
       </main>
@@ -188,9 +189,9 @@ export function App() {
       {/* Burbuja flotante: se arrastra, se agranda al pasar el cursor y despliega el Tablero */}
       {visibles.some((m) => m.id === 'tablero') && <BurbujaPendientes ocultar={idModulo === 'tablero'} />}
       {visibles.some((m) => m.id === 'tablero') && <CortinaPendientes escribe={puedeEscribir(perfil)} ocultarPestana={idModulo === 'tablero'} />}
-      <Avisos />
+      <Protegido nombre="los avisos" silencioso><Avisos /></Protegido>
       <ChequeoEnVivo />
-      <BarraActividad />
+      <Protegido nombre="la barra de actividad" silencioso><BarraActividad /></Protegido>
       <AvisoDeshacer />
       <VentanaConfirmar />
       <VentanaInformar />

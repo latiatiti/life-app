@@ -9,6 +9,7 @@ import { Semana } from '../ui/Semana';
 import { Lado, MiDia } from './MiDia';
 import { Equipo } from './Equipo';
 import { UsoEquipo } from './Uso';
+import { Amigos } from './Amigos';
 import { TarjetasChequeo } from '../modules/dia/Chequeo';
 import { Estado, Modal } from '../ui/ui';
 
@@ -200,7 +201,7 @@ export function Hub({ abrirMenu }: { abrirMenu?: () => void }) {
           <div className="inicio-lado-resto"><Lado /></div>
         </aside>
       )}
-      {conEquipo && <aside className="inicio-der" aria-label="Uso de los agentes y de Claude"><UsoEquipo /></aside>}
+      {conEquipo && <aside className="inicio-der" aria-label="Uso de los agentes y de Claude, y amigos"><UsoEquipo /><Amigos /></aside>}
       <div className="pila inicio-principal">
       <TarjetasChequeo />
       <MiDia agenda={agenda} nombreModulo={nombreModulo} conLado={!conEquipo} />
@@ -233,6 +234,7 @@ export function Hub({ abrirMenu }: { abrirMenu?: () => void }) {
       <h2 className="tablero-sub">Próximos días</h2>
       <Semana desde={h} cantidad={DIAS_AGENDA} elegido={elegido} onElegir={setElegido} conAlgo={conAlgo} />
       <Dia dia={elegido} items={delDia} atrasados={atrasados} nombreModulo={nombreModulo} />
+      <Amigos className="amigos-abajo" />
       </div>
       </div>
 

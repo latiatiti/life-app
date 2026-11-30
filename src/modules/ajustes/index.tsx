@@ -12,6 +12,7 @@ import { Bienvenida } from './Bienvenida';
 import { AREAS } from './inicio';
 import { AjustesAccesos } from '../../hub/MiDia';
 import { MisInformes } from '../../ui/Informar';
+import { TarjetaPersonas } from '../stock/Personas';
 
 function PantallaAjustes() {
   const fija = configDesdeEntorno();
@@ -115,6 +116,7 @@ function PantallaAjustes() {
       <AjustesAccesos />
       <ConexionClaude />
       <ConexionWhatsapp />
+      <TarjetaPersonas />
 
       <ConfigInicial />
 
