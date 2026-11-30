@@ -18,6 +18,16 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-11-30', area: 'Base', titulo: 'El equipo vuelve a proponer', nube: true,
+    que: [
+      'Si falta la clave de IA o el motor falla, cada agente igual propone con reglas sobre tus números (sin IA, $0).',
+      'Nunca te repiten una propuesta parecida a una que ya viste, aceptaste o descartaste.',
+      'Gemini se suma como tercer motor gratis (Panel → Motores) y el aviso dice claro si falta la clave.',
+      'Timón ya no pregunta la plata cuenta por cuenta todos los días: una vez por semana, con "Sí, igual", "Pegar lo real" (ej. "MP 120000, efectivo 30000") u "Otro día".',
+      'Los pendientes quietos rotan: no pregunta siempre por el mismo.',
+    ],
+  },
+  {
     fecha: '2026-11-29', area: 'Cuentas', titulo: 'Configuración inicial para cada cuenta', pr: 35, nube: true,
     que: [
       'Toda cuenta nueva arranca con una encuesta corta: elige qué áreas usa (plata, día, entreno, comida, casa…) y contesta una pantalla por área. Todo se puede saltear.',
