@@ -10,7 +10,8 @@ import { callar, useNubes, type Boton, type Nube } from './nubes';
 import { PiezaEnLinea } from '../ui/piezas';
 import { crear as crearFila, modificar as modificarFila } from '../core/db';
 import {
-  DE_LA_RONDA, DIAS_CORTOS, TABLA_RONDAS, ponerATrabajar, useRondas, type ResultadoRonda, type Ronda,
+  DE_LA_RONDA, DIAS_CORTOS, TABLA_RONDAS, controlar, ponerATrabajar, useRondas,
+  type Control, type ResultadoControl, type ResultadoRonda, type Ronda,
 } from '../modules/panel/motores';
 
 /* =====================================================================================
@@ -32,6 +33,7 @@ const EQUIPO: Miembro[] = [
   { id: 'gonzalito', rol: 'Seguridad y sistema', pistas: ['¿Anda todo bien?', 'Revisá mis claves', 'Chequeá los respaldos'] },
   { id: 'sapires', rol: 'Estructura y diseño', pistas: ['Ordená una pantalla', 'Proponé un gráfico', 'Ideas de rediseño'] },
   { id: 'lupita', rol: 'Usabilidad', pistas: ['Pasale la lupa al Inicio', '¿Qué está vacío?', 'Revisá el celu'] },
+  { id: 'controlador', rol: 'Que todo venga al día', pistas: ['Revisá si avanzaron mis pendientes', '¿Tengo las cuentas al día?', '¿Se me pisan actividades?'] },
 ];
 
 /** Marca de cada agente: una forma con sentido, quieta si no hay nada nuevo. */
@@ -44,6 +46,7 @@ export function MarcaAgente({ id }: { id: string }) {
       {id === 'timon' && <><circle className="tenue" cx="20" cy="20" r="15" /><circle cx="20" cy="20" r="6" /><path className="g-barrido" d="M20 14V5M20 26v9M14 20H5M26 20h9" /></>}
       {id === 'morfi' && <><path className="tenue" d="M6 20h28" /><path d="M8 20c0 7 5 12 12 12s12-5 12-12" /><path className="l-foco" d="M15 15c0-3 2-3 2-6M21 15c0-3 2-3 2-6" /></>}
       {id === 'lupita' && <><circle cx="17" cy="17" r="11" /><circle className="l-foco tenue" cx="17" cy="17" r="6" /><path d="M25 25l9 9" /></>}
+      {id === 'controlador' && <><rect className="tenue" x="6" y="4" width="28" height="32" rx="4" /><path className="z-pulso" d="M11 14l3 3 5-6M11 26l3 3 5-6" /><path d="M23 14h6M23 26h6" /></>}
     </svg>
   );
 }
@@ -134,11 +137,12 @@ function Detalle({ m, trabajos, propuestas, sinNube }: { m: Miembro; trabajos: T
           </article>
         ))}
       </div>
+      {m.id === 'controlador' && !sinNube && <Controles />}
       <div className="eq-bloque">
-        <span className="etq-dato">Pedile algo</span>
+        <span className="etq-dato">{m.id === 'controlador' ? 'Pedile otro control' : 'Pedile algo'}</span>
         {sinNube ? <p className="nota">Para pedirle cosas hace falta activar el panel de agentes en la nube.</p> : <>
           <div className="eq-opciones">
-            {m.pistas.map((t) => <button type="button" key={t} className="eq-chip" onClick={() => setPedido(t)}>{t}</button>)}
+            {m.id !== 'controlador' && m.pistas.map((t) => <button type="button" key={t} className="eq-chip" onClick={() => setPedido(t)}>{t}</button>)}
           </div>
           <form className="eq-pedir" onSubmit={mandar}>
             <input value={pedido} onChange={(e) => setPedido(e.target.value)} placeholder="Ej.: proponé cómo ordenar Compras" aria-label={`Pedido para ${agenteDe(m.id)?.nombre}`} />
@@ -161,6 +165,50 @@ function Detalle({ m, trabajos, propuestas, sinNube }: { m: Miembro; trabajos: T
         </ul>
         <a className="nota" href="#/panel/agentes">Ver todo en Panel → Agentes</a>
       </div>
+    </div>
+  );
+}
+
+/** Los controles del Controlador, al toque: corren en la nube con reglas ($0) y muestran lo que encontró. */
+const CONTROLES: Array<{ id: Control | 'todo'; texto: string }> = [
+  { id: 'todo', texto: 'Revisar todo ahora' },
+  { id: 'tablero', texto: '¿Avanzaron mis pendientes?' },
+  { id: 'cuentas', texto: '¿Cuentas al día?' },
+  { id: 'agenda', texto: '¿Se pisan actividades?' },
+];
+function Controles() {
+  const [corriendo, setCorriendo] = useState<string | null>(null);
+  const [res, setRes] = useState<ResultadoControl | null>(null);
+  const [error, setError] = useState('');
+  async function correr(id: Control | 'todo') {
+    setCorriendo(id); setError(''); setRes(null);
+    try { setRes(await controlar(id === 'todo' ? undefined : [id])); } catch (e) { setError((e as Error).message); }
+    setCorriendo(null);
+  }
+  return (
+    <div className="eq-bloque">
+      <span className="etq-dato">Controlá ahora</span>
+      <div className="eq-opciones">
+        {CONTROLES.map((c) => (
+          <button type="button" key={c.id} className={`eq-chip ${c.id === 'todo' ? 'activo' : ''}`} disabled={!!corriendo} onClick={() => void correr(c.id)}>
+            {corriendo === c.id ? 'Controlando…' : c.texto}
+          </button>
+        ))}
+      </div>
+      {error && <p className="nota">{error}</p>}
+      {res && (
+        <ul className="eq-control" aria-live="polite">
+          {res.hallazgos.map((h, i) => (
+            <li key={i} className={h.ok ? 'ok' : 'mirar'}>
+              <b>{h.ok ? '✓ Al día' : '● Mirar'}</b><span>{h.texto}</span>
+            </li>
+          ))}
+          {res.hechas.map((t) => <li key={`h${t}`} className="ok"><b>✓ Hecho</b><span>{t}</span></li>)}
+          {res.avanzadas.map((t) => <li key={`a${t}`} className="ok"><b>▶ Avanzó</b><span>{t}</span></li>)}
+          {res.posibles.map((t) => <li key={`p${t}`} className="mirar"><b>? Capaz</b><span>{t}</span></li>)}
+        </ul>
+      )}
+      <p className="nota">Corre solo todos los días a las 7:30. La plata real la cuadra Timón una vez por semana.</p>
     </div>
   );
 }

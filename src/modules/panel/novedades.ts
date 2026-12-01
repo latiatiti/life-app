@@ -18,6 +18,15 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-12-01', area: 'Tablero', titulo: 'El Controlador: que lo pendiente venga al día', nube: true,
+    que: [
+      'Agente nuevo en Tu equipo. Todos los días a las 7:30 mira las tarjetas del Tablero que nombran un cambio de LIFE: si ya se publicó y está en la nube, tilda esos pasos y, si no queda nada tuyo, la pasa a Hecho (y suma la experiencia).',
+      'Lo que solo se parece a algo publicado no lo toca: te deja la nota "puede que…" para que decidas.',
+      'Controles que le podés pedir al toque: ¿avanzaron mis pendientes?, ¿cuentas al día? (gastos sin cargar, pagos y cobros vencidos sin marcar) y ¿se pisan actividades? (próximos 7 días).',
+      'Gasta casi nada: reglas gratis y como mucho 1 pedido por día a un modelo gratis. La plata real la sigue cuadrando Timón una vez por semana.',
+    ],
+  },
+  {
     fecha: '2026-12-01', area: 'Plata', titulo: 'Amigos conectados', nube: true,
     que: [
       'En Amigos, "+ Amigo" conecta tu libreta con la de alguien que tiene LIFE, buscándolo por su usuario. Él acepta y elige cómo te tiene anotado.',

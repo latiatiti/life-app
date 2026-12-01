@@ -65,6 +65,7 @@ export const AGENTES: Agente[] = [
   { id: 'lupita', nombre: 'Lupita', inicial: 'L', hace: 'Usabilidad: que cada pantalla sea práctica y clara', llamar: 'Llamá a Lupita' },
   { id: 'sapires', nombre: 'Sapires', inicial: 'S', hace: 'Estructura y diseño: ordena la información con forma', llamar: 'Llamá a Sapires' },
   { id: 'gonzalito', nombre: 'Técnico', inicial: 'T', hace: 'Técnico en seguridad: que el sistema ande, esté protegido y respaldado. Trabaja con Claude (y con los gratis si hace falta)', llamar: 'Llamá al Técnico (o a Gonzalito)' },
+  { id: 'controlador', nombre: 'Controlador', inicial: 'C', hace: 'Una vez por día controla que lo pendiente venga al día: tarjetas ya hechas o avanzadas, plata cargada y actividades que no se pisen', llamar: 'Llamá al Controlador' },
   { id: 'constructor', nombre: 'Constructor', inicial: 'C', hace: 'Los hilos que hacen el código y el PR con vista previa', llamar: 'Lo abre el chat del proyecto' },
   { id: 'hermes', nombre: 'Hermes', inicial: 'H', hace: 'Agente que aprende habilidades solo, en tu PC. Se está analizando si suma', llamar: 'Todavía no', enAnalisis: true },
 ];

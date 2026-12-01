@@ -79,6 +79,11 @@ async function llamar(cuerpo: Record<string, unknown>) {
 
 export interface ResultadoRonda { propuestas: number; usados: number; tope: number; agentes: Array<{ agente: string; estado: string; propuestas?: number; motor?: string; error?: string }> }
 export const ponerATrabajar = (agentes?: string[]) => llamar({ accion: 'ronda', agentes }) as Promise<unknown> as Promise<ResultadoRonda>;
+/** El Controlador (2026-12-01): sin controles = todos. Corre solo cada día a las 7:30 y también al toque. */
+export type Control = 'tablero' | 'cuentas' | 'agenda';
+export interface Hallazgo { control: Control; ok: boolean; texto: string }
+export interface ResultadoControl { hallazgos: Hallazgo[]; hechas: string[]; avanzadas: string[]; posibles: string[]; motor: string }
+export const controlar = (controles?: Control[]) => llamar({ accion: 'controlar', controles }) as Promise<unknown> as Promise<ResultadoControl>;
 export const probarMotor = (motor: 'groq' | 'openrouter' | 'gemini') => llamar({ accion: 'probar', motor }) as Promise<{ ok: boolean; error?: string }>;
 
 export async function guardarClave(motor: 'groq' | 'openrouter' | 'gemini', clave: string) {

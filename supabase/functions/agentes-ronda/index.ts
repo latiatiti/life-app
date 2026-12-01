@@ -6,6 +6,7 @@
 //   { accion: 'ronda', agentes?: string[] }      cada agente mira su resumen y deja hasta 2 propuestas
 //   { accion: 'preguntar', agente, texto }       respuesta corta al toque (la usa también el ayudante de tareas)
 //   { accion: 'probar', motor: 'groq'|'openrouter'|'gemini' }
+//   { accion: 'controlar', controles?: ['tablero'|'cuentas'|'agenda'] }   el Controlador (controlador.ts)
 //
 // Arreglo 2026-11-30: si no hay ninguna clave o todos los motores fallan, cada agente igual propone
 // con reglas sobre sus números (sin IA, $0). Nunca repite una propuesta parecida a una anterior
@@ -17,6 +18,7 @@
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { saberDe } from './saber.ts';
+import { controlar, NOMBRE_CONTROL, type Control } from './controlador.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -33,6 +35,7 @@ const AGENTES: Record<string, { nombre: string; mira: string }> = {
   sapires: { nombre: 'Sapires', mira: 'Estructura y diseño: qué secciones se usan poco o tienen datos sueltos que conviene ordenar.' },
   lupita: { nombre: 'Lupita', mira: 'Usabilidad: dónde la carga se corta o queda a medias (señal de pantalla poco práctica).' },
   gonzalito: { nombre: 'Técnico', mira: 'Seguridad y funcionamiento del sistema: errores recientes, informes abiertos, uso de la base.' },
+  controlador: { nombre: 'Controlador', mira: 'Controla que lo pendiente venga al día: tarjetas del Tablero ya hechas o avanzadas, plata cargada al día y actividades que no se pisen. No cuadra saldos: eso lo hace Timón.' },
 };
 /** Base firme de cada agente: "Lo esencial" de docs/cerebro/<sector>.md (el cerebro de LIFE).
  *  Si cambia allá, se copia acá. Corto a propósito: va en cada pedido y los motores gratis tienen tope. */
@@ -291,9 +294,11 @@ Deno.serve(async (req) => {
     } catch (e) { return responder({ ok: false, error: (e as Error).message }); }
   }
 
+  if (p.accion === 'controlar') return responder(await correrControl(db, uid, perfil.rol === 'superadmin', cfg, uso, p));
+
   if (p.accion !== 'ronda') return responder({ error: 'Acción desconocida.' }, 400);
 
-  const pedidos = Array.isArray(p.agentes) ? (p.agentes as string[]).filter((a) => AGENTES[a]) : [...TODOS];
+  const pedidos = Array.isArray(p.agentes) ? (p.agentes as string[]).filter((a) => AGENTES[a] && a !== 'controlador') : [...TODOS];
   const resultado: Array<{ agente: string; estado: string; propuestas?: number; motor?: string; error?: string }> = [];
   // Rotan: la ronda arranca cada vez por otro agente, así el tope no deja siempre afuera a los mismos.
   const giro = new Date().getDate() % Math.max(1, pedidos.length);
@@ -357,3 +362,50 @@ Deno.serve(async (req) => {
   });
   return responder({ ok: true, propuestas: cuantas, usados: total, tope: cfg.tope_dia, agentes: resultado });
 });
+
+/* ---------- El Controlador (2026-12-01): una vuelta por día o un control pedido al toque ---------- */
+async function correrControl(db: SupabaseClient, uid: string, esDuena: boolean, cfg: Config, uso: { total: number; porAgente: Map<string, number> }, p: Record<string, unknown>) {
+  const controles = (Array.isArray(p.controles) ? p.controles : p.control ? [p.control] : []).map(String) as Control[];
+  // Como mucho 1 pedido a un motor gratis por vuelta, y solo si queda cupo. Sin clave: reglas ($0).
+  let usada = false;
+  const ia = async (sistema: string, usuario: string) => {
+    if (usada || uso.total >= cfg.tope_dia || (uso.porAgente.get('controlador') ?? 0) >= cfg.tope_agente) return null;
+    usada = true;
+    try {
+      const r = await preguntarMotor(db, uid, cfg, sistema, usuario);
+      await sumarUso(db, uid, 'controlador', r.motor, r.tokens);
+      return { texto: r.texto, motor: r.motor };
+    } catch { return null; }
+  };
+  const r = await controlar(db, uid, { controles, esDuena, ia });
+
+  // Queda anotado en Panel → Agentes: un "Control del día" por día (si se repite, se actualiza).
+  const malos = r.hallazgos.filter((h) => !h.ok);
+  const estaciones = r.hallazgos.slice(0, 10).map((h) => ({ nombre: `${NOMBRE_CONTROL[h.control]}: ${h.texto}`.slice(0, 220), agente: 'controlador', estado: h.ok ? 'hecho' : 'falta' }));
+  const resumen = [
+    r.hechas.length ? `Pasé a Hecho: ${r.hechas.join(' · ')}` : '',
+    r.avanzadas.length ? `Avanzaron: ${r.avanzadas.join(' · ')}` : '',
+    r.posibles.length ? `Capaz ya están: ${r.posibles.join(' · ')}` : '',
+    malos.length ? `${malos.length} para mirar` : 'Todo en orden',
+  ].filter(Boolean).join('. ').slice(0, 900);
+  const hoyIni = `${hoyMza()}T03:00:00Z`; // 00:00 de Mendoza
+  const { data: ya } = await db.from('age_trabajos').select('id, novedades').eq('user_id', uid).eq('agente', 'controlador')
+    .eq('receta', 'control').gte('created_at', hoyIni).limit(1);
+  const novedad = { fecha: new Date().toISOString(), agente: 'controlador', texto: `${p.programada ? 'Vuelta diaria' : 'Control pedido'}: ${resumen}` };
+  if (ya?.length) {
+    await db.from('age_trabajos').update({ estaciones, novedades: [...((ya[0].novedades as unknown[]) ?? []), novedad].slice(-20) }).eq('id', ya[0].id);
+  } else {
+    await db.from('age_trabajos').insert({ user_id: uid, agente: 'controlador', titulo: 'Control del día', receta: 'control', estado: 'hecho', estaciones, novedades: [novedad] });
+  }
+
+  // Lo que se pisa en la agenda queda como propuesta (Sí = tarjeta para acomodarlo), sin repetir.
+  const pisan = malos.filter((h) => h.control === 'agenda');
+  if (pisan.length) {
+    const { data: previas } = await db.from('age_propuestas').select('texto').eq('user_id', uid).eq('agente', 'controlador').order('created_at', { ascending: false }).limit(60);
+    const viejas = (previas ?? []).map((x) => String(x.texto));
+    const filas = pisan.filter((h) => !viejas.some((v) => parecida(v, h.texto))).slice(0, 2)
+      .map((h) => ({ user_id: uid, agente: 'controlador', texto: `Acomodar: ${h.texto}`.slice(0, 400), porque: 'Agenda de los próximos 7 días · sin IA' }));
+    if (filas.length) await db.from('age_propuestas').insert(filas);
+  }
+  return { ok: true, ...r };
+}
