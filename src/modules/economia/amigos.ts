@@ -1,6 +1,7 @@
 import type { Fila } from '../../core/db';
-import { crear, useTabla } from '../../core/db';
+import { crear, modificar, recargar, supabase, useTabla } from '../../core/db';
 import { dinero, hoy } from '../../core/format';
+import type { Senal } from '../../core/types';
 
 /* =====================================================================================
  * Amigos y deudas (2026-11-29, boceto de Sapires `diseno/amigos-deudas-boceto.html`, dirección A).
@@ -22,9 +23,77 @@ export interface Compartido extends Fila {
   monto: number;
   movimiento_id: string | null;
   compra_id: string | null;
+  /** Amigos conectados (2026-12-01, `supabase/amigos-conectados.sql`). Los pone la base, no la app:
+   * origen = cuenta de quien lo cargó si no fuiste vos; espejo_de = el renglón gemelo en la otra cuenta. */
+  origen?: string | null;
+  espejo_de?: string | null;
+  /** ok · nuevo (llegó, para revisar) · corregido / rechazado (lo cambió el otro) · anulado (rechazo ya visto). */
+  estado?: EstadoCompartido;
+  nota?: string | null;
 }
+export type EstadoCompartido = 'ok' | 'nuevo' | 'corregido' | 'rechazado' | 'anulado';
 
 export const useCompartidos = () => useTabla<Compartido>(TABLA_COMPARTIDOS);
+
+/** Lo que no suma al saldo: rechazado por uno de los dos. */
+export const cuenta = (f: Compartido) => f.estado !== 'rechazado' && f.estado !== 'anulado';
+/** Lo que te cargó un amigo conectado y todavía no miraste. */
+export const paraRevisar = (filas: Compartido[]) => filas.filter((f) => f.origen && f.estado === 'nuevo');
+/** Lo tuyo que el otro corrigió o rechazó y todavía no viste. */
+export const respuestas = (filas: Compartido[]) => filas.filter((f) => !f.origen && (f.estado === 'corregido' || f.estado === 'rechazado'));
+
+/** Va: queda como lo cargó. */
+export const aceptar = (f: Compartido) => modificar<Compartido>(TABLA_COMPARTIDOS, f.id, { estado: 'ok' });
+/** Corregir tu parte: `parte` es lo que te toca a vos (positivo). Le llega al otro con el porqué. */
+export function corregir(f: Compartido, tuParte: number, porque: string) {
+  const signo = Number(f.monto) < 0 ? -1 : 1;
+  return modificar<Compartido>(TABLA_COMPARTIDOS, f.id, { estado: 'corregido', monto: signo * Math.abs(tuParte), nota: porque.trim() || null });
+}
+/** No es así: deja de sumar para los dos. */
+export const rechazar = (f: Compartido, porque: string) =>
+  modificar<Compartido>(TABLA_COMPARTIDOS, f.id, { estado: 'rechazado', nota: porque.trim() || null });
+/** Ya vi lo que me corrigieron o rechazaron. */
+export const entendido = (f: Compartido) =>
+  modificar<Compartido>(TABLA_COMPARTIDOS, f.id, { estado: f.estado === 'rechazado' ? 'anulado' : 'ok' });
+
+/* ---------- Vínculos entre cuentas ---------- */
+
+export const TABLA_VINCULOS = 'ami_vinculos';
+export interface Vinculo extends Fila {
+  de: string;
+  para: string;
+  nombre_de: string;
+  nombre_para: string | null;
+  quien_invita: string;
+  estado: 'pendiente' | 'aceptado' | 'cortado';
+  desde: string | null;
+}
+/** Solo en la nube (en modo local no hay otra cuenta con quien conectarse). */
+export const conectable = !!supabase;
+export function useVinculos() {
+  const r = useTabla<Vinculo>(conectable ? TABLA_VINCULOS : '__sin_vinculos');
+  return r.error ? { ...r, filas: [] as Vinculo[] } : r;
+}
+/** Cómo se llama en TU libreta la persona de un vínculo. */
+export const nombreEnMiLibreta = (v: Vinculo, yo: string) => (v.de === yo ? v.nombre_de : v.nombre_para ?? '');
+/** Invitaciones que te mandaron y esperan tu respuesta. */
+export const invitaciones = (vs: Vinculo[], yo: string) => vs.filter((v) => v.para === yo && v.estado === 'pendiente');
+export const conectados = (vs: Vinculo[]) => vs.filter((v) => v.estado === 'aceptado');
+
+async function rpc(fn: string, args: Record<string, unknown>) {
+  if (!supabase) throw new Error('Conectar amigos necesita la nube de LIFE');
+  const { error } = await supabase.rpc(fn, args);
+  await recargar(TABLA_VINCULOS);
+  if (error) throw new Error(error.message);
+}
+export const invitar = (usuario: string, nombre: string) => rpc('ami_invitar', { p_usuario: usuario, p_nombre: nombre });
+export const responder = (id: string, acepta: boolean, nombre = '') => rpc('ami_responder', { p_id: id, p_acepta: acepta, p_nombre: nombre });
+export const cortar = (id: string) => rpc('ami_cortar', { p_id: id });
+/** Trae lo que cargaron los amigos (llega desde la base, no desde esta pantalla). */
+export function refrescarAmigos() {
+  void recargar(TABLA_COMPARTIDOS);
+  if (conectable) void recargar(TABLA_VINCULOS);
+}
 
 export interface Amigo {
   persona: string;
@@ -45,7 +114,7 @@ export function amigosDe(filas: Compartido[]): Amigo[] {
   const por = new Map<string, Compartido[]>();
   for (const f of filas) {
     const p = (f.persona ?? '').trim();
-    if (!p) continue;
+    if (!p || !cuenta(f)) continue;
     por.set(p, [...(por.get(p) ?? []), f]);
   }
   return [...por.entries()].map(([persona, lista]) => {
@@ -62,7 +131,7 @@ export function amigosDe(filas: Compartido[]): Amigo[] {
 export function cuentaDe(filas: Compartido[], persona: string): Array<{ fila: Compartido; saldo: number }> {
   let s = 0;
   return filas.filter((f) => f.persona === persona).sort(orden)
-    .map((fila) => ({ fila, saldo: (s = redondo(s + (Number(fila.monto) || 0))) })).reverse();
+    .map((fila) => ({ fila, saldo: (s = redondo(s + (cuenta(fila) ? Number(fila.monto) || 0 : 0))) })).reverse();
 }
 
 export const aMano = (saldo: number) => Math.abs(saldo) < 1;
@@ -104,4 +173,35 @@ export function anotar(persona: string, sentido: Sentido, monto: number, descrip
     fecha, persona: persona.trim(), tipo, descripcion: desc, total: monto, pago, parte: 100, monto: efecto,
     movimiento_id: null, compra_id: null,
   });
+}
+
+/** Avisos del Inicio: lo que te cargaron, lo que te corrigieron y quién quiere conectar. Cada uno con su botón. */
+export function senalesAmigos(filas: Compartido[], invit: Vinculo[]): Senal[] {
+  const out: Senal[] = [];
+  const quienes = (l: Compartido[]) => [...new Set(l.map((f) => f.persona))];
+  const llegan = paraRevisar(filas);
+  if (llegan.length) {
+    const q = quienes(llegan);
+    const neto = llegan.reduce((s, f) => s + Number(f.monto), 0);
+    out.push({
+      id: 'eco-amigos-revisar', modulo: 'economia', nivel: 'aviso',
+      titulo: `${q.join(' y ')} cargó ${llegan.length === 1 ? '1 cosa' : `${llegan.length} cosas`} con vos`,
+      detalle: neto < 0 ? `Te tocan ${dinero(-neto)}. Revisalo: Va, Corregir o No es así.` : `Te deben ${dinero(neto)}. Revisalo: Va, Corregir o No es así.`,
+      ruta: '#/', accion: { texto: 'Revisar', ruta: '#/' },
+    });
+  }
+  const resp = respuestas(filas);
+  if (resp.length) out.push({
+    id: 'eco-amigos-respuesta', modulo: 'economia', nivel: 'info',
+    titulo: `${quienes(resp).join(' y ')} corrigió o rechazó algo que cargaste`,
+    detalle: resp.map((f) => `${f.descripcion}${f.nota ? `: ${f.nota}` : ''}`).join(' · '),
+    ruta: '#/', accion: { texto: 'Ver', ruta: '#/' },
+  });
+  for (const v of invit) out.push({
+    id: `eco-amigos-invita-${v.id}`, modulo: 'economia', nivel: 'info',
+    titulo: `${v.quien_invita} quiere conectar sus cuentas`,
+    detalle: 'Lo que uno anote con el otro le aparece al otro, para revisar.',
+    ruta: '#/', accion: { texto: 'Responder', ruta: '#/' },
+  });
+  return out;
 }

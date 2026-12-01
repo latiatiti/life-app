@@ -52,6 +52,15 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    fecha: '2026-12-01', area: 'Plata', titulo: 'Amigos conectados', nube: true,
+    que: [
+      'En Amigos, "+ Amigo" conecta tu libreta con la de alguien que tiene LIFE, buscándolo por su usuario. Él acepta y elige cómo te tiene anotado.',
+      'Desde ahí, lo que uno anota con el otro le aparece solo al otro en "Para revisar", marcado "cargado por …", y ya suma en el saldo.',
+      'Va, Corregir (con el porqué) o No es así: la respuesta le vuelve a quien lo cargó. Lo rechazado deja de sumar para los dos. Todo con DESHACER.',
+      'Lo que tenían anotado de antes queda como estaba. Ya no hace falta cargar lo mismo en las dos cuentas.',
+    ],
+  },
+  {
     fecha: '2026-11-29', area: 'Plata', titulo: 'Amigos y deudas en el Inicio', pr: 52,
     que: [
       'Diseño de Sapires: tarjeta "Amigos" con dos grupos, Te deben y Vos debés, cada uno con su total. Lo que debés vos va en naranja con una línea al costado.',
