@@ -36,6 +36,13 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    fecha: '2026-11-30', area: 'Base', titulo: 'Cerebro de LIFE (primera parte)', nube: true,
+    que: [
+      'El saber firme de cada agente quedó escrito con sus fuentes: Morfi (nutrición), Zonka (hipertrofia, biomecánica y sueño) y Timón (plata y pendientes).',
+      'En cada ronda del equipo, Morfi, Zonka y Timón reciben ese saber antes de proponer, así no inventan números.',
+    ],
+  },
+  {
     fecha: '2026-11-29', area: 'Plata', titulo: 'Amigos y deudas en el Inicio', pr: 52,
     que: [
       'Diseño de Sapires: tarjeta "Amigos" con dos grupos, Te deben y Vos debés, cada uno con su total. Lo que debés vos va en naranja con una línea al costado.',
