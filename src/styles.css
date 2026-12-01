@@ -1250,5 +1250,14 @@ button.midia-txt:focus-visible { outline: 2px solid var(--acento); outline-offse
 .ami-historial li { display: grid; grid-template-columns: 52px minmax(0, 1fr) 88px 88px; gap: 8px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--borde); font-size: 0.86rem; }
 .ami-fecha { font: 0.72rem var(--letra-dato); color: var(--texto-3); }
 .ami-desc { min-width: 0; overflow-wrap: anywhere; }
+.ami-cab-acc { display: flex; gap: 12px; }
+/* Amigos conectados (2026-12-01): lo que cargó otro lleva su marca en --origen. */
+.ami-llega { display: flex; flex-direction: column; gap: 8px; padding: 10px; margin: 4px 0; background: var(--capa-2); border: 1px solid var(--borde-fuerte); border-left: 3px solid var(--origen); }
+.ami-llega .nota { margin: 0; }
+.ami-llega-fila { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.ami-de { font: 600 0.72rem var(--letra-dato); color: var(--origen); }
+.ami-no { color: var(--urgente); }
+.ami-tachado { text-decoration: line-through; color: var(--texto-3); }
+.ami-conectado { color: var(--acento); }
 .ami-corrido { color: var(--texto-3); font-weight: 400; font-size: 0.8rem; }
 @media (max-width: 520px) { .ami-historial li { grid-template-columns: 46px minmax(0, 1fr) 80px; } .ami-corrido { display: none; } }
