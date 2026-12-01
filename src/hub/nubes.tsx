@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { leerStorage, escribirStorage } from '../core/config';
 import { crear, modificar } from '../core/db';
-import { dinero, hoy, sumarDias } from '../core/format';
+import { diasEntre, dinero, hoy, sumarDias } from '../core/format';
 import type { Pieza } from '../ui/piezas';
 import { TA, useComidas, useExtras, useMetas, type Extra } from '../modules/alimentacion/modelo';
 import { abrirChequeo } from '../modules/dia/chequeo';
@@ -27,6 +27,28 @@ const CALLADAS = 'life.nubes.calladas';
 const CUADRES = 'life.timon.cuadres';
 const VASO = 500;
 const HORAS_CALLADA = 3;
+/** Cada cuántos días Timón pregunta por la plata (antes era todos los días, cuenta por cuenta). */
+const CADA_CUADRE = 7;
+
+/** "MP 586.667, efectivo 96000" → monto por cuenta (busca el nombre de cada cuenta, sin tildes ni mayúsculas). */
+export function leerSaldos(texto: string, nombres: string[]): Map<string, number> {
+  const sin = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const t = sin(texto);
+  const out = new Map<string, number>();
+  for (const n of nombres) {
+    const partes = sin(n).split(/\s+/).filter(Boolean);
+    // "Mercado Pago" también se reconoce como "mercado" o "mp".
+    const opciones = [partes[0], partes.length > 1 ? partes.map((x) => x[0]).join('') : ''].filter(Boolean);
+    let i = -1, clave = '';
+    for (const o of opciones) { const m = new RegExp(`(^|[^a-z])${o}`).exec(t); if (m) { i = m.index + m[1].length; clave = o; break; } }
+    if (i < 0) continue;
+    const m = t.slice(i + clave.length).match(/-?\$?\s*(\d[\d.]*(?:,\d+)?)/);
+    if (!m) continue;
+    const num = Number(m[1].replace(/\./g, '').replace(',', '.'));
+    if (Number.isFinite(num)) out.set(n, num);
+  }
+  return out;
+}
 
 function leer<T>(clave: string, base: T): T {
   try { return { ...base, ...JSON.parse(leerStorage(clave) ?? '{}') }; } catch { return base; }
@@ -68,26 +90,41 @@ export function useNubes(abrirAgente: (id: string) => void, abrirComida: () => v
     agregar({ clave: `arranque-${f}`, agente: 'timon', tipo: 'Tu día', peso: 3, texto: 'Todavía no hiciste el Arranque. Son 40 segundos y me dice cómo venís.',
       botones: [{ texto: 'Empezar', principal: true, hacer: () => abrirChequeo('manana') }] });
   }
-  const quieta = tarjetas.filter(estaQuieta).sort((a, b) => diasQuieta(b) - diasQuieta(a))[0];
+  // Rota entre las 3 más quietas según el día, así no pregunta siempre por la misma.
+  const quietas = tarjetas.filter(estaQuieta).sort((a, b) => diasQuieta(b) - diasQuieta(a)).slice(0, 3);
+  const quieta = quietas.length ? quietas[Number(f.slice(8, 10)) % quietas.length] : undefined;
+  // Plata (arreglo 2026-11-30, pedido de ella): ya no pregunta cuenta por cuenta todos los días.
+  // Cada CADA_CUADRE días pide una sola cosa: pegar cuánto hay en cada lado (o "Igual que en LIFE").
   const cuadres = leer<Record<string, string>>(CUADRES, {});
-  const cuenta = cuentas.filter((c) => !c.archivada && cuadres[c.id] !== f)[0];
-  if (cuenta && h >= 10) {
-    const saldo = saldoCuenta(cuenta, movs);
-    const marcar = () => { const c = leer<Record<string, string>>(CUADRES, {}); c[cuenta.id] = f; escribirStorage(CUADRES, JSON.stringify(c)); };
-    agregar({ clave: `cuadre-${cuenta.id}-${f}`, agente: 'timon', tipo: 'Plata · cuadrar', peso: 2,
-      texto: `En LIFE ${cuenta.nombre} dice ${dinero(saldo, cuenta.moneda)}. ¿Es lo que tenés?`,
+  const activas = cuentas.filter((c) => !c.archivada);
+  const ultimo = Object.values(cuadres).filter((x) => /^\d{4}-/.test(x)).sort().pop();
+  const tocaPlata = activas.length > 0 && h >= 10 && (!ultimo || diasEntre(ultimo, f) >= CADA_CUADRE) && !callada(`plata-${ultimo ?? 'nunca'}`);
+  if (tocaPlata) {
+    const marcar = () => { const c = leer<Record<string, string>>(CUADRES, {}); for (const x of activas) c[x.id] = f; escribirStorage(CUADRES, JSON.stringify(c)); };
+    const lista = activas.slice(0, 4).map((c) => `${c.nombre} ${dinero(saldoCuenta(c, movs), c.moneda)}`).join(' · ');
+    agregar({ clave: `plata-${ultimo ?? 'nunca'}`, agente: 'timon', tipo: 'Plata · cada tanto', peso: 2,
+      texto: `Hace ${ultimo ? `${diasEntre(ultimo, f)} días` : 'rato'} que no miramos la plata. En LIFE: ${lista}. ¿Sigue así?`,
       botones: [
-        { texto: 'Sí, igual', principal: true, listo: 'Cuadrado hoy ✓', hacer: marcar },
-        { texto: 'No, corregir', pieza: { tipo: 'numero', pregunta: `¿Cuánto tenés de verdad en ${cuenta.nombre}?`, inicial: saldo, prefijo: '$',
-          aplicar: async (real) => {
-            const dif = Math.round((real - saldo) * 100) / 100;
-            if (dif) {
-              await crear<Movimiento>(TE.movimientos, { fecha: f, tipo: dif > 0 ? 'ingreso' : 'gasto', monto: Math.abs(dif), cuenta_id: cuenta.id,
-                cuenta_destino_id: null, monto_destino: null, categoria_id: null, descripcion: 'Ajuste para cuadrar con lo real (Timón)', pago_id: null });
+        { texto: 'Sí, igual', principal: true, listo: 'Listo, te vuelvo a preguntar en una semana', hacer: marcar },
+        { texto: 'Pegar lo real', pieza: { tipo: 'texto', pregunta: 'Pegá cuánto hay en cada lado', ejemplo: activas.slice(0, 2).map((c) => `${c.nombre} 120000`).join(', '),
+          aplicar: async (t) => {
+            const cambios = leerSaldos(t, activas.map((c) => c.nombre));
+            let hechos = 0;
+            for (const c of activas) {
+              const real = cambios.get(c.nombre);
+              if (real == null) continue;
+              const dif = Math.round((real - saldoCuenta(c, movs)) * 100) / 100;
+              if (dif) {
+                await crear<Movimiento>(TE.movimientos, { fecha: f, tipo: dif > 0 ? 'ingreso' : 'gasto', monto: Math.abs(dif), cuenta_id: c.id,
+                  cuenta_destino_id: null, monto_destino: null, categoria_id: null, descripcion: 'Ajuste para cuadrar con lo real (Timón)', pago_id: null });
+                hechos++;
+              }
             }
+            if (!cambios.size) return 'No reconocí ninguna cuenta. Escribí el nombre y el monto';
             marcar();
-            return dif ? `Cuadrado: ajusté ${dif > 0 ? '+' : '−'}${dinero(Math.abs(dif), cuenta.moneda)}` : 'Estaba igual ✓';
+            return hechos ? `Cuadré ${hechos} ${hechos === 1 ? 'cuenta' : 'cuentas'} ✓` : 'Estaba todo igual ✓';
           } } },
+        { texto: 'Otro día', listo: 'Te pregunto en 2 días', hacer: () => callar(`plata-${ultimo ?? 'nunca'}`, 48) },
       ] });
   } else if (quieta) {
     const anotar = (texto: string) => modificar<Tarjeta>(TD.tareas, quieta.id, { movida: f, novedades: conNovedad(quieta, texto) });

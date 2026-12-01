@@ -77,11 +77,11 @@ async function llamar(cuerpo: Record<string, unknown>) {
   return data as Record<string, unknown>;
 }
 
-export interface ResultadoRonda { propuestas: number; usados: number; tope: number; agentes: Array<{ agente: string; estado: string; propuestas?: number; error?: string }> }
+export interface ResultadoRonda { propuestas: number; usados: number; tope: number; agentes: Array<{ agente: string; estado: string; propuestas?: number; motor?: string; error?: string }> }
 export const ponerATrabajar = (agentes?: string[]) => llamar({ accion: 'ronda', agentes }) as Promise<unknown> as Promise<ResultadoRonda>;
-export const probarMotor = (motor: 'groq' | 'openrouter') => llamar({ accion: 'probar', motor }) as Promise<{ ok: boolean; error?: string }>;
+export const probarMotor = (motor: 'groq' | 'openrouter' | 'gemini') => llamar({ accion: 'probar', motor }) as Promise<{ ok: boolean; error?: string }>;
 
-export async function guardarClave(motor: 'groq' | 'openrouter', clave: string) {
+export async function guardarClave(motor: 'groq' | 'openrouter' | 'gemini', clave: string) {
   if (!supabase) throw new Error('Necesita la nube.');
   const { error } = await supabase.rpc('age_guardar_clave', { p_motor: motor, p_clave: clave });
   if (error) throw new Error(error.message);

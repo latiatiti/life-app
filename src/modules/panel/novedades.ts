@@ -18,6 +18,49 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-12-01', area: 'Plata', titulo: 'Amigos conectados', nube: true,
+    que: [
+      'En Amigos, "+ Amigo" conecta tu libreta con la de alguien que tiene LIFE, buscándolo por su usuario. Él acepta y elige cómo te tiene anotado.',
+      'Desde ahí, lo que uno anota con el otro le aparece solo al otro en "Para revisar", marcado "cargado por …", y ya suma en el saldo.',
+      'Va, Corregir (con el porqué) o No es así: la respuesta le vuelve a quien lo cargó. Lo rechazado deja de sumar para los dos. Todo con DESHACER.',
+      'Lo que tenían anotado de antes queda como estaba. Ya no hace falta cargar lo mismo en las dos cuentas.',
+    ],
+  },
+  {
+    fecha: '2026-11-30', area: 'Plata', titulo: 'Viaje: pasajes, alojamiento y deudas con los del viaje', nube: true,
+    que: [
+      'Sección nueva Viaje (diseño de Sapires, "Ficha"): a dónde, fechas, quiénes van y tres cifras: cuánto te sale, cuánto pagaste y cuánto les debés.',
+      'Gastos del viaje (pasaje, alojamiento…) con tu parte, lo pagado y a quién; en pesos o dólares, y "a completar" si falta el monto.',
+      'Las deudas no se copian: salen de Amigos. "Le pagué" desde acá queda anotado allá.',
+      'Lista "Para completar" para lo que todavía no sabemos, datos sueltos (vuelos, escala) y las fechas en la agenda.',
+    ],
+  },
+  {
+    fecha: '2026-11-30', area: 'Base', titulo: 'El equipo vuelve a proponer', nube: true,
+    que: [
+      'Si falta la clave de IA o el motor falla, cada agente igual propone con reglas sobre tus números (sin IA, $0).',
+      'Nunca te repiten una propuesta parecida a una que ya viste, aceptaste o descartaste.',
+      'Gemini se suma como tercer motor gratis (Panel → Motores) y el aviso dice claro si falta la clave.',
+      'Timón ya no pregunta la plata cuenta por cuenta todos los días: una vez por semana, con "Sí, igual", "Pegar lo real" (ej. "MP 120000, efectivo 30000") u "Otro día".',
+      'Los pendientes quietos rotan: no pregunta siempre por el mismo.',
+    ],
+  },
+  {
+    fecha: '2026-11-30', area: 'Base', titulo: 'Morfi y Zonka con base firme de libros y estudios', nube: true,
+    que: [
+      'Morfi tiene una biblioteca de nutrición: proteína, calorías para ganar músculo, agua con calor, sal, fibra, creatina y las Guías Alimentarias Argentinas, cada cifra con su libro o estudio.',
+      'Zonka tiene la de entrenamiento: series por semana, cercanía al fallo, descansos, recorrido, progresión, descargas, pausas, sueño y dolor.',
+      'Cuando los ponés a trabajar o les preguntás algo, contestan apoyados en esa base y nombran la fuente entre corchetes.',
+    ],
+  },
+  {
+    fecha: '2026-11-30', area: 'Base', titulo: 'Cerebro de LIFE (primera parte)', nube: true,
+    que: [
+      'El saber firme de cada agente quedó escrito con sus fuentes: Morfi (nutrición), Zonka (hipertrofia, biomecánica y sueño) y Timón (plata y pendientes).',
+      'En cada ronda del equipo, Morfi, Zonka y Timón reciben ese saber antes de proponer, así no inventan números.',
+    ],
+  },
+  {
     fecha: '2026-11-29', area: 'Plata', titulo: 'Amigos y deudas en el Inicio', pr: 52,
     que: [
       'Diseño de Sapires: tarjeta "Amigos" con dos grupos, Te deben y Vos debés, cada uno con su total. Lo que debés vos va en naranja con una línea al costado.',

@@ -178,7 +178,10 @@ function PonerATrabajar({ celu }: { celu: boolean }) {
       const r: ResultadoRonda = await ponerATrabajar();
       const claude = r.agentes.filter((a) => a.estado === 'para Claude').length;
       const errores = r.agentes.filter((a) => a.estado === 'error').length;
-      setRes(`Trajeron ${r.propuestas} ${r.propuestas === 1 ? 'propuesta' : 'propuestas'} · ${r.usados} de ${r.tope} hoy${claude ? ' · el Técnico quedó para Claude' : ''}${errores ? ` · ${errores} no pudieron (mirá Motores)` : ''}`);
+      const sinClave = r.agentes.some((a) => /falta la clave/i.test(a.error ?? ''));
+      const sinIA = r.agentes.filter((a) => a.motor === 'reglas' && a.propuestas).length;
+      const nada = !r.propuestas && !errores ? ' · No había nada nuevo para proponer' : '';
+      setRes(`Trajeron ${r.propuestas} ${r.propuestas === 1 ? 'propuesta' : 'propuestas'}${nada}${claude ? ' · el Técnico quedó para Claude' : ''}${sinClave ? ' · Falta la clave de IA: Panel → Motores' : errores ? ` · ${errores} no pudieron (mirá Motores)` : ''}${sinIA && !sinClave ? ` · ${sinIA} sin IA` : ''}`);
     } catch (e) { setRes((e as Error).message); }
     setEstado('quieto');
   }

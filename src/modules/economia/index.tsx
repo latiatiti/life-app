@@ -2,6 +2,8 @@ import './economia.css';
 import { dinero, hoy, mesActual, sumarDias } from '../../core/format';
 import type { ItemAgenda, Modulo, Senal, Vital } from '../../core/types';
 import { Icono } from '../../ui/ui';
+import { usePerfil } from '../../core/auth';
+import { invitaciones, senalesAmigos, useCompartidos, useVinculos } from './amigos';
 import { PantallaCuentas } from './Cuentas';
 import { PantallaIngresos } from './Ingresos';
 import { PantallaMovimientos } from './Movimientos';
@@ -42,14 +44,18 @@ function useActividadEconomia(): string[] {
 }
 
 function useSenalesEconomia(): Senal[] {
+  const { filas: compartidos } = useCompartidos();
+  const { filas: vinculos } = useVinculos();
+  const yo = usePerfil().user_id ?? '';
+  const amigos = senalesAmigos(compartidos, invitaciones(vinculos, yo));
   const { filas: cuentas, cargado } = useCuentas();
   const { filas: categorias } = useCategorias();
   const { filas: movs } = useMovimientos();
   const { filas: fuentes } = useIngresos();
   const { filas: pagos } = usePagos();
-  if (!cargado || cuentas.length === 0) return [];
+  if (!cargado || cuentas.length === 0) return amigos;
   const mes = mesActual();
-  const senales: Senal[] = [];
+  const senales: Senal[] = [...amigos];
 
   const deben = fuentes.filter((i) => Number(i.adeudado) > 0);
   if (deben.length) {

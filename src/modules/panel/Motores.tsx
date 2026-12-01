@@ -20,7 +20,7 @@ export function PantallaMotores() {
   useEffect(() => { void estadoClaves().then(setClaves); }, []);
 
   const guardar = (c: Partial<Motores>) => guardarMotores(existe, m.id, c);
-  async function ponerClave(motor: 'groq' | 'openrouter') {
+  async function ponerClave(motor: 'groq' | 'openrouter' | 'gemini') {
     try {
       await guardarClave(motor, nueva[motor] ?? '');
       setNueva({ ...nueva, [motor]: '' });
@@ -28,7 +28,7 @@ export function PantallaMotores() {
       setMsg({ ...msg, [motor]: 'Clave guardada. No se vuelve a mostrar.' });
     } catch (e) { setMsg({ ...msg, [motor]: (e as Error).message }); }
   }
-  async function probar(motor: 'groq' | 'openrouter') {
+  async function probar(motor: 'groq' | 'openrouter' | 'gemini') {
     setMsg({ ...msg, [motor]: 'Probando…' });
     try { const r = await probarMotor(motor); setMsg({ ...msg, [motor]: r.ok ? 'Anda ✓' : `No anduvo: ${r.error}` }); }
     catch (e) { setMsg({ ...msg, [motor]: (e as Error).message }); }
@@ -41,10 +41,12 @@ export function PantallaMotores() {
     </div>
   );
 
-  const motores: Array<{ id: 'groq' | 'openrouter'; nombre: string; activo: boolean; modelo: string; sobre: string; link: string }> = [
+  const motores: Array<{ id: 'groq' | 'openrouter' | 'gemini'; nombre: string; activo: boolean; modelo: string; sobre: string; link: string }> = [
     { id: 'groq', nombre: 'Groq', activo: m.groq_activo, modelo: m.modelo_groq, sobre: 'Primero. Gratis hasta 1.000 pedidos por día; no guarda lo que le mandás.', link: 'https://console.groq.com/keys' },
     { id: 'openrouter', nombre: 'OpenRouter', activo: m.openrouter_activo, modelo: m.modelo_openrouter, sobre: 'De repuesto si Groq falla. Gratis hasta 50 por día.', link: 'https://openrouter.ai/settings/keys' },
+    { id: 'gemini', nombre: 'Gemini', activo: true, modelo: 'gemini-2.5-flash-lite', sobre: 'Tercer repuesto (Google). Gratis con tope diario.', link: 'https://aistudio.google.com/apikey' },
   ];
+  const sinClaves = !Object.keys(claves).length;
 
   return (
     <div className="motores">
@@ -53,19 +55,27 @@ export function PantallaMotores() {
         <ol className="motores-flujo">
           <li><b>Vos</b> tocás ▶ Poner a trabajar o lo dejás programado.</li>
           <li><b>LIFE</b> arma un resumen solo con números (sin nombres, teléfonos ni montos sueltos).</li>
-          <li><b>Groq</b> lo piensa; si falla, <b>OpenRouter</b>. Cada agente usa 1 pedido.</li>
+          <li><b>Groq</b> lo piensa; si falla, <b>OpenRouter</b> y después <b>Gemini</b>. Cada agente usa 1 pedido.</li>
+          <li>Sin ninguna clave, igual proponen con <b>reglas sobre tus números</b> (sin IA). Nunca repiten una propuesta que ya viste.</li>
           <li><b>Lo nuevo</b> de cada agente se llena con hasta 2 propuestas. Vos decís Sí, No o Cambiar.</li>
         </ol>
       </section>
 
+      {sinClaves && (
+        <section className="tarjeta pila aviso-clave">
+          <h2>⚠ Falta la clave</h2>
+          <p>Sin una clave el equipo solo propone con reglas simples. Pegá la de Groq abajo (es gratis) y tocá Probar.</p>
+        </section>
+      )}
+
       {motores.map((x) => (
         <section key={x.id} className="tarjeta pila">
           <header className="tarjeta-cab"><h2>{x.nombre}</h2>
-            <label className="nota"><input type="checkbox" checked={x.activo} onChange={(e) => void guardar(x.id === 'groq' ? { groq_activo: e.target.checked } : { openrouter_activo: e.target.checked })} /> Prendido</label>
+            {x.id !== 'gemini' && <label className="nota"><input type="checkbox" checked={x.activo} onChange={(e) => void guardar(x.id === 'groq' ? { groq_activo: e.target.checked } : { openrouter_activo: e.target.checked })} /> Prendido</label>}
           </header>
           <p className="nota">{x.sobre} Usados hoy: {uso.porMotor.get(x.id) ?? 0}.</p>
-          <label className="pieza-fila"><span className="pieza-pre uso-et">Modelo</span>
-            <input className="pieza-campo" defaultValue={x.modelo} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== x.modelo) void guardar(x.id === 'groq' ? { modelo_groq: v } : { modelo_openrouter: v }); }} /></label>
+          {x.id !== 'gemini' && <label className="pieza-fila"><span className="pieza-pre uso-et">Modelo</span>
+            <input className="pieza-campo" defaultValue={x.modelo} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== x.modelo) void guardar(x.id === 'groq' ? { modelo_groq: v } : { modelo_openrouter: v }); }} /></label>}
           <div className="pieza-fila">
             <span className="pieza-pre uso-et">Clave</span>
             <input className="pieza-campo" type="password" autoComplete="off" placeholder={claves[x.id] ? `Guardada (…${claves[x.id]})` : 'Pegá la clave'}

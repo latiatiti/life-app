@@ -45,6 +45,8 @@
   --sobre-atencion: #2a1800;
   --urgente: #ff4d6d;
   --urgente-texto: #ff8098;
+  /* Cargado por otra persona (Amigos conectados, 2026-12-01): azul apagado, distinto del acento y de los estados. */
+  --origen: oklch(78% 0.1 250);
 
   /* Escala de rendimiento (2026-10-29, pedido de ella): de peor a mejor. Cuanto mejor, más "épico".
      La usan las piezas .nv / .medidor de styles.css y nivelDe() de src/ui/nivel.tsx.
