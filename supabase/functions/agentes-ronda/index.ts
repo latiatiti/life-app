@@ -16,6 +16,7 @@
 // secretos GROQ_API_KEY / OPENROUTER_API_KEY. Topes por día en age_motores (60 total, 10 por agente).
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { saberDe } from './saber.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -225,7 +226,7 @@ function parecida(a: string, b: string) {
 
 const SISTEMA = (agente: string) => `Sos ${AGENTES[agente].nombre}, agente de LIFE, una app personal que ordena la vida de una persona (plata, día, comida, entreno, pendientes).
 Tu foco: ${AGENTES[agente].mira}
-Hablás en español rioplatense simple, sin tecnicismos, como un compañero. No das consejos médicos ni de inversión.
+Hablás en español rioplatense simple, sin tecnicismos, como un compañero. No das consejos médicos ni de inversión.${saberDe(agente)}
 Te pasan solo números de los últimos días. Proponé como mucho 2 mejoras concretas y chicas, basadas en esos números, que no repitan las propuestas anteriores (las que dicen "no" no se vuelven a proponer).
 Contestá SOLO un JSON: {"propuestas":[{"texto":"qué propongo, en una oración","porque":"en qué número me baso"}]}. Si no hay nada que valga la pena, devolvé {"propuestas":[]}.`;
 
@@ -275,7 +276,7 @@ Deno.serve(async (req) => {
     if (!AGENTES[agente] || !texto) return responder({ error: 'Falta el agente o la pregunta.' }, 400);
     if (uso.total >= cfg.tope_dia) return responder({ error: `Llegaste al tope de hoy (${cfg.tope_dia}).` }, 429);
     try {
-      const r = await preguntarMotor(db, uid, cfg, `Sos ${AGENTES[agente].nombre}, agente de LIFE. ${AGENTES[agente].mira} Contestá corto (máximo 3 oraciones), en español rioplatense simple. Si te piden un JSON, devolvé solo el JSON.`, texto, p.json === true);
+      const r = await preguntarMotor(db, uid, cfg, `Sos ${AGENTES[agente].nombre}, agente de LIFE. ${AGENTES[agente].mira} Contestá corto (máximo 3 oraciones), en español rioplatense simple. Si te piden un JSON, devolvé solo el JSON.${saberDe(agente)}`, texto, p.json === true);
       await sumarUso(db, uid, agente, r.motor, r.tokens);
       return responder({ ok: true, respuesta: r.texto, motor: r.motor });
     } catch (e) { return responder({ ok: false, error: (e as Error).message }); }
