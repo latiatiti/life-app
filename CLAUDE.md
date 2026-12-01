@@ -168,6 +168,10 @@ Después: salud, hábitos, tareas programadas, auto, calendario con carga rápid
 - `hub/Amigos.tsx` + `economia/amigos.ts`: cada persona de `eco_compartidos` es un amigo con saldo (+ te debe, − le debés). Inicio: compu en `inicio-der` abajo del uso; celu (y cuentas sin Panel) al final del Inicio (`amigos-abajo`). Hoja con la cuenta (saldo corrido), Me debe / Le debo / Me pagó / Le pagué y link a su WhatsApp (por nombre en `wa_chats`). Avatar = iniciales con tono OKLCH por nombre; la foto de WhatsApp necesita que el puente la baje (pendiente).
 - **Todo cambio de diseño pasa primero por Sapires** (pedido de ella 2026-11-29).
 
+## Viaje (2026-11-30, boceto de Sapires `diseno/viaje-boceto.html`, dirección A "Ficha")
+- `src/modules/viaje/` (`#/viaje`, sección propia): un viaje = fila de `via_viajes` (SQL `supabase/viaje.sql`, en `TABLAS`): destino, ida/vuelta, `amigos` (nombres como en Amigos), `gastos` jsonb (tipo, tu parte, pagado, a quién, ARS/USD, aprox; sin monto = "a completar"), `datos` (vuelos, escala) y `completar` (lo que falta saber, se tilda). Las deudas NO se copian: salen de `eco_compartidos` por nombre (`deudasDelViaje`); "Le pagué" anota en Amigos. Señales (debés y faltan ≤ 14 días; datos para completar), agenda (ida/vuelta). Los datos de cada viaje viven en la nube, nunca en el código.
+- `veModulo`: un módulo que no está entre las áreas de la configuración inicial (`AREAS_ELEGIBLES` en `core/auth.tsx`) no depende de esa elección.
+
 ## Reglas
 - Antes de dar algo por terminado: `npm run build` sin errores.
 - Trabajar en entregas chicas y cerradas (pedido de la usuaria, para no quedar a medias si se cortan los créditos).

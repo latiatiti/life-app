@@ -1,0 +1,20 @@
+/* Viaje (boceto de Sapires diseno/viaje-boceto.html, dirección A "Ficha"). Solo tokens de tema.css. */
+.via { display: flex; flex-direction: column; gap: 14px; }
+.via-cab .grilla-cifras { margin-top: 6px; }
+.via-fechas { margin: 0; font-family: var(--letra-dato); color: var(--texto-2); }
+.via-fechas b { color: var(--acento-texto); font-weight: 600; }
+.via-falta, .via-chip-mas { background: none; border: 1px dashed var(--borde-fuerte); color: var(--atencion-texto); font: inherit; font-size: 0.82rem; padding: 6px 10px; cursor: pointer; min-height: 36px; }
+.via-chip-mas { color: var(--texto-3); }
+.via-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.via-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.via-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 860px) { .via-cols { grid-template-columns: minmax(0, 1fr); } }
+.via-completar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.via-completar li { border-bottom: 1px solid var(--borde); }
+.via-completar li:last-child { border-bottom: 0; }
+.via-completar label { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; min-height: 44px; line-height: 1.35; cursor: pointer; }
+.via-completar input, .via-check input { margin: 2px 0 0; padding: 0; min-height: 0; accent-color: var(--acento); width: 18px; height: 18px; flex: none; }
+.via-completar li.hecho span { color: var(--texto-3); text-decoration: line-through; }
+.via-linea { display: flex; gap: 8px; margin-top: 8px; }
+.via-linea input { flex: 1; min-width: 0; }
+.via-check { display: flex; gap: 8px; align-items: center; color: var(--texto-2); font-size: 0.92rem; }
