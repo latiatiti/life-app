@@ -59,6 +59,22 @@ function useSenalesPanel(): Senal[] {
     detalle: props[0]?.texto.split('\n')[0].slice(0, 80) ?? esperan[0]?.titulo,
     ruta: '#/panel/agentes', accion: { texto: 'Ver', ruta: '#/panel/agentes' },
   });
+  // Tester (2026-12-02): te avisa lo que aprobó hoy (ya quedó Hecho) y lo que devolvió.
+  const deHoy = trabajos.filter((t) => t.veredicto && (t.probado_at ?? '').slice(0, 10) === new Date().toISOString().slice(0, 10));
+  const aprobadas = deHoy.filter((t) => t.veredicto === 'aprobada');
+  const devueltas = deHoy.filter((t) => t.veredicto === 'no_aprobada' && t.estado === 'en_curso');
+  if (aprobadas.length) senales.push({
+    id: `panel-tester-ok-${aprobadas.map((t) => t.id).join('').slice(0, 40)}`, modulo: 'panel', nivel: 'info',
+    titulo: aprobadas.length === 1 ? `✓ El Tester aprobó "${aprobadas[0].titulo}"` : `✓ El Tester aprobó ${aprobadas.length} tareas`,
+    detalle: aprobadas.length === 1 ? (aprobadas[0].estado === 'hecho' ? 'Ya quedó hecha' : 'Falta tu "va" para publicarla') : aprobadas.map((t) => t.titulo).join(' · ').slice(0, 80),
+    ruta: '#/panel/agentes', accion: { texto: 'Ver', ruta: '#/panel/agentes' },
+  });
+  if (devueltas.length) senales.push({
+    id: 'panel-tester-no', modulo: 'panel', nivel: 'info',
+    titulo: devueltas.length === 1 ? `✗ El Tester devolvió "${devueltas[0].titulo}"` : `✗ El Tester devolvió ${devueltas.length} tareas`,
+    detalle: 'Vuelve al agente con el porqué; no tenés que hacer nada',
+    ruta: '#/panel/agentes', accion: { texto: 'Ver', ruta: '#/panel/agentes' },
+  });
   return senales;
 }
 

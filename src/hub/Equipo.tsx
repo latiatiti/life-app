@@ -1,17 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { hoy, sumarDias } from '../core/format';
 import {
-  agenteDe, haceCuanto, pedir, recientes, responder, situacion, usePropuestas, useTrabajos,
+  TABLA_TRABAJOS, agenteDe, haceCuanto, nombreAgente, pedir, recientes, responder, situacion, usePropuestas, useTrabajos,
   type AlTablero, type Propuesta, type Trabajo,
 } from '../modules/panel/agentes';
 import { Modal } from '../ui/ui';
 import { FormComida } from '../modules/alimentacion/Pantallas';
 import { callar, useNubes, type Boton, type Nube } from './nubes';
 import { PiezaEnLinea } from '../ui/piezas';
-import { crear as crearFila, modificar as modificarFila } from '../core/db';
+import { crear as crearFila, modificar as modificarFila, recargar, useTabla } from '../core/db';
 import {
-  DE_LA_RONDA, DIAS_CORTOS, TABLA_RONDAS, controlar, ponerATrabajar, useRondas,
-  type Control, type ResultadoControl, type ResultadoRonda, type Ronda,
+  DE_LA_RONDA, DIAS_CORTOS, TABLA_CONEXIONES, TABLA_RONDAS, controlar, ponerATrabajar, probarTester, useRondas,
+  type Conexion, type Control, type EstadoConexion, type ResultadoControl, type ResultadoRonda, type Ronda,
 } from '../modules/panel/motores';
 
 /* =====================================================================================
@@ -33,6 +33,7 @@ const EQUIPO: Miembro[] = [
   { id: 'gonzalito', rol: 'Seguridad y sistema', pistas: ['¿Anda todo bien?', 'Revisá mis claves', 'Chequeá los respaldos'] },
   { id: 'sapires', rol: 'Estructura y diseño', pistas: ['Ordená una pantalla', 'Proponé un gráfico', 'Ideas de rediseño'] },
   { id: 'lupita', rol: 'Usabilidad', pistas: ['Pasale la lupa al Inicio', '¿Qué está vacío?', 'Revisá el celu'] },
+  { id: 'tester', rol: 'Aprueba entregas', pistas: [] },
   { id: 'controlador', rol: 'Que todo venga al día', pistas: ['Revisá si avanzaron mis pendientes', '¿Tengo las cuentas al día?', '¿Se me pisan actividades?'] },
 ];
 
@@ -46,6 +47,7 @@ export function MarcaAgente({ id }: { id: string }) {
       {id === 'timon' && <><circle className="tenue" cx="20" cy="20" r="15" /><circle cx="20" cy="20" r="6" /><path className="g-barrido" d="M20 14V5M20 26v9M14 20H5M26 20h9" /></>}
       {id === 'morfi' && <><path className="tenue" d="M6 20h28" /><path d="M8 20c0 7 5 12 12 12s12-5 12-12" /><path className="l-foco" d="M15 15c0-3 2-3 2-6M21 15c0-3 2-3 2-6" /></>}
       {id === 'lupita' && <><circle cx="17" cy="17" r="11" /><circle className="l-foco tenue" cx="17" cy="17" r="6" /><path d="M25 25l9 9" /></>}
+      {id === 'tester' && <><path className="tenue" d="M14 5h12M16 5v11L8 31a3 3 0 0 0 3 4h18a3 3 0 0 0 3-4l-8-15V5" /><path className="z-pulso" d="M14 25l4 4 8-9" /></>}
       {id === 'controlador' && <><rect className="tenue" x="6" y="4" width="28" height="32" rx="4" /><path className="z-pulso" d="M11 14l3 3 5-6M11 26l3 3 5-6" /><path d="M23 14h6M23 26h6" /></>}
     </svg>
   );
@@ -138,7 +140,8 @@ function Detalle({ m, trabajos, propuestas, sinNube }: { m: Miembro; trabajos: T
         ))}
       </div>
       {m.id === 'controlador' && !sinNube && <Controles />}
-      <div className="eq-bloque">
+      {m.id === 'tester' && !sinNube && <Tester trabajos={trabajos} />}
+      {m.id !== 'tester' && <div className="eq-bloque">
         <span className="etq-dato">{m.id === 'controlador' ? 'Pedile otro control' : 'Pedile algo'}</span>
         {sinNube ? <p className="nota">Para pedirle cosas hace falta activar el panel de agentes en la nube.</p> : <>
           <div className="eq-opciones">
@@ -148,9 +151,9 @@ function Detalle({ m, trabajos, propuestas, sinNube }: { m: Miembro; trabajos: T
             <input value={pedido} onChange={(e) => setPedido(e.target.value)} placeholder="Ej.: proponé cómo ordenar Compras" aria-label={`Pedido para ${agenteDe(m.id)?.nombre}`} />
             <button className="btn btn-primario" disabled={!pedido.trim()}>Pedir</button>
           </form>
-          <p className="nota">Lo hace Claude la próxima vez que le hables.</p>
+          <p className="nota">Lo hace Claude la próxima vez que le hables. Cuando diga listo, lo prueba el Tester.</p>
         </>}
-      </div>
+      </div>}
       <div className="eq-bloque">
         <span className="etq-dato">Qué está haciendo</span>
         {!mios.length && <p className="nota">Nada en curso.</p>}
@@ -159,7 +162,7 @@ function Detalle({ m, trabajos, propuestas, sinNube }: { m: Miembro; trabajos: T
             <li key={t.id} className={`eq-t-${t.estado}`}>
               <span className="eq-pt" aria-hidden="true" />
               <span className="crece">{t.titulo}</span>
-              <span className="nota">{t.estado === 'pedido' ? 'esperando a Claude' : t.estado === 'espera_ok' ? 'espera tu OK' : 'en curso'}</span>
+              <span className="nota">{t.estado === 'pedido' ? 'esperando a Claude' : t.estado === 'espera_ok' ? 'espera tu OK' : t.estado === 'a_probar' ? 'la prueba el Tester' : 'en curso'}</span>
             </li>
           ))}
         </ul>
@@ -211,6 +214,55 @@ function Controles() {
       <p className="nota">Corre solo todos los días a las 7:30. La plata real la cuadra Timón una vez por semana.</p>
     </div>
   );
+}
+
+/** El Tester (2026-12-02): lo que espera prueba, sus últimos veredictos y cómo andan las conexiones. */
+const LUZ: Record<EstadoConexion, { icono: string; palabra: string }> = {
+  ok: { icono: '✓', palabra: 'Anda' }, falla: { icono: '▼', palabra: 'Falla' }, sin_config: { icono: '○', palabra: 'Sin armar' }, aviso: { icono: '●', palabra: 'Mirar' },
+};
+const VEREDICTO: Record<string, { icono: string; palabra: string; clase: string }> = {
+  aprobada: { icono: '✓', palabra: 'Aprobada', clase: 'ok' }, no_aprobada: { icono: '✗', palabra: 'No aprobada', clase: 'falla' }, a_medias: { icono: '?', palabra: 'Mirala vos', clase: 'aviso' },
+};
+function Tester({ trabajos }: { trabajos: Trabajo[] }) {
+  const { filas: conexiones, error: sinTabla } = useTabla<Conexion & { id: string }>(TABLA_CONEXIONES);
+  const [corriendo, setCorriendo] = useState(false);
+  const [error, setError] = useState('');
+  const aProbar = trabajos.filter((t) => t.estado === 'a_probar');
+  const ultimos = recientes(trabajos.filter((t) => t.veredicto && t.estado !== 'a_probar')).slice(0, 5);
+  const ultimaNota = (t: Trabajo) => [...(t.novedades ?? [])].reverse().find((n) => n.agente === 'tester')?.texto ?? '';
+  const orden: EstadoConexion[] = ['falla', 'aviso', 'sin_config', 'ok'];
+  const lista = [...conexiones].sort((a, b) => orden.indexOf(a.estado) - orden.indexOf(b.estado));
+  const malas = lista.filter((c) => c.estado === 'falla').length;
+  async function probar() {
+    setCorriendo(true); setError('');
+    try { await probarTester(); await recargar(TABLA_CONEXIONES); await recargar(TABLA_TRABAJOS); } catch (e) { setError((e as Error).message); }
+    setCorriendo(false);
+  }
+  return (<>
+    <div className="eq-bloque">
+      <span className="etq-dato">Para probar · {aProbar.length}</span>
+      {!aProbar.length && !ultimos.length && <p className="nota">Nada esperando. Cuando un agente diga "listo", aparece acá y lo prueba solo.</p>}
+      <ul className="eq-control" aria-live="polite">
+        {aProbar.map((t) => <li key={t.id} className="aviso"><b>● Probando</b><span>{t.titulo} <span className="nota">· {nombreAgente(t.agente)}</span></span></li>)}
+        {ultimos.map((t) => { const v = VEREDICTO[t.veredicto!]; return (
+          <li key={t.id} className={v.clase}><b>{v.icono} {v.palabra}</b><span>{t.titulo}<span className="nota eq-porque">{ultimaNota(t)}</span></span></li>
+        ); })}
+      </ul>
+    </div>
+    <div className="eq-bloque">
+      <span className="etq-dato">Conexiones{lista.length ? ` · ${malas ? `${malas} con falla` : 'sin fallas'}` : ''}</span>
+      {sinTabla || !lista.length ? <p className="nota">Todavía no las probó. Tocá "Probar ahora".</p> : (
+        <ul className="eq-control">
+          {lista.map((c) => (
+            <li key={c.servicio} className={c.estado}><b>{LUZ[c.estado].icono} {LUZ[c.estado].palabra}</b><span>{c.nombre}<span className="nota eq-porque">{c.detalle}</span></span></li>
+          ))}
+        </ul>
+      )}
+      <div className="ag-botones"><button type="button" className="btn btn-primario" disabled={corriendo} onClick={() => void probar()}>{corriendo ? 'Probando…' : 'Probar ahora'}</button></div>
+      {error && <p className="nota">{error}</p>}
+      <p className="nota">Prueba solo cada mañana a las 7:35 sin gastar IA. Nunca muestra tus claves: solo si están y si andan.</p>
+    </div>
+  </>);
 }
 
 /** "▶ Poner a trabajar" (y en la compu, Programar): la ronda solo corre cuando ella la pide o la programa. */

@@ -13,6 +13,8 @@
 //             del Día (fábrica, reparto, gimnasio, traslado).
 //
 // Nunca borra ni manda nada afuera: solo tilda, mueve a Hecho con su porqué y anota.
+// Desde 2026-12-02 el paso a Hecho lo firma el Tester (tester.ts): las pruebas son las mismas
+// (PR publicado + nube lista), así que no se repiten; la novedad dice "Tester: aprobada (…)".
 
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
@@ -45,9 +47,9 @@ const novedadNueva = (lista: unknown, texto: string): Novedad[] =>
 /* ===================== Tablero ===================== */
 
 const REPO = Deno.env.get('GITHUB_REPO') ?? 'latiatiti/life-app';
-interface PR { number: number; title: string; merged: boolean; abierto: boolean; sha?: string; merged_at?: string }
+export interface PR { number: number; title: string; merged: boolean; abierto: boolean; sha?: string; merged_at?: string }
 
-async function gh(path: string) {
+export async function gh(path: string) {
   const token = Deno.env.get('GITHUB_TOKEN');
   const r = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
     signal: AbortSignal.timeout(15000),
@@ -58,7 +60,7 @@ async function gh(path: string) {
 }
 
 /** Los últimos 100 PR (1 sola consulta). */
-async function prsRecientes(): Promise<Map<number, PR>> {
+export async function prsRecientes(): Promise<Map<number, PR>> {
   const lista = await gh('/pulls?state=all&per_page=100&sort=updated&direction=desc') as Json[];
   return new Map(lista.map((p) => [Number(p.number), {
     number: Number(p.number), title: String(p.title), merged: !!p.merged_at, abierto: p.state === 'open',
@@ -70,7 +72,7 @@ async function prsRecientes(): Promise<Map<number, PR>> {
 export function prsDe(t: Json): number[] {
   // Las novedades que dejó el propio Controlador no cuentan (si no, se daría la razón solo).
   const textos = [t.titulo, t.nota, ...((t.pasos ?? []) as Paso[]).map((p) => p.texto),
-    ...((t.novedades ?? []) as Novedad[]).map((n) => n.texto).filter((x) => !/^Controlador:/.test(x))]
+    ...((t.novedades ?? []) as Novedad[]).map((n) => n.texto).filter((x) => !/^(Controlador|Tester):/.test(x))]
     .filter(Boolean).join(' ');
   const out = new Set<number>();
   for (const m of textos.matchAll(/(?:\bPR\s*#?\s*|#|deploy-preview-)(\d{1,4})\b/gi)) out.add(Number(m[1]));
@@ -104,7 +106,7 @@ async function cosasDelSql(pr: PR): Promise<{ tablas: string[]; columnas: Array<
 }
 
 /** ¿Está en la nube lo que trae ese PR? true / false / null = no se puede saber solo. */
-async function nubeLista(db: SupabaseClient, pr: PR, cache: Map<number, boolean | null>, columnasDb: () => Promise<Set<string>>) {
+export async function nubeLista(db: SupabaseClient, pr: PR, cache: Map<number, boolean | null>, columnasDb: () => Promise<Set<string>>) {
   if (cache.has(pr.number)) return cache.get(pr.number)!;
   let ok: boolean | null = null;
   try {
@@ -195,7 +197,7 @@ async function controlarTablero(db: SupabaseClient, uid: string, esDuena: boolea
     const cambios: Json = { pasos };
     if (todoListo) {
       cambios.etapa = ultima.id; cambios.hecho = true; cambios.movida = hoy;
-      cambios.novedades = novedadNueva(novedadNueva(t.novedades, `Pasó a ${ultima.nombre}`), `Controlador: ${porque}.`);
+      cambios.novedades = novedadNueva(novedadNueva(t.novedades, `Pasó a ${ultima.nombre}`), `Tester: aprobada (${porque}).`);
       r.hechas.push(String(t.titulo));
     } else {
       cambios.novedades = novedadNueva(t.novedades, `Controlador: ${porque}; tildé ${tildados.length === 1 ? 'un paso' : `${tildados.length} pasos`}. Falta lo tuyo.`);

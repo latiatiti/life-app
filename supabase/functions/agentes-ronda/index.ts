@@ -7,6 +7,7 @@
 //   { accion: 'preguntar', agente, texto }       respuesta corta al toque (la usa también el ayudante de tareas)
 //   { accion: 'probar', motor: 'groq'|'openrouter'|'gemini' }
 //   { accion: 'controlar', controles?: ['tablero'|'cuentas'|'agenda'] }   el Controlador (controlador.ts)
+//   { accion: 'tester', que?: 'entregas'|'conexiones' }   el Tester (tester.ts): prueba lo que espera 'a_probar' y las conexiones
 //
 // Arreglo 2026-11-30: si no hay ninguna clave o todos los motores fallan, cada agente igual propone
 // con reglas sobre sus números (sin IA, $0). Nunca repite una propuesta parecida a una anterior
@@ -19,6 +20,7 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { saberDe } from './saber.ts';
 import { controlar, NOMBRE_CONTROL, type Control } from './controlador.ts';
+import { probarConexiones, probarEntregas } from './tester.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -295,6 +297,7 @@ Deno.serve(async (req) => {
   }
 
   if (p.accion === 'controlar') return responder(await correrControl(db, uid, perfil.rol === 'superadmin', cfg, uso, p));
+  if (p.accion === 'tester') return responder(await correrTester(db, uid, cfg, uso, p));
 
   if (p.accion !== 'ronda') return responder({ error: 'Acción desconocida.' }, 400);
 
@@ -408,4 +411,35 @@ async function correrControl(db: SupabaseClient, uid: string, esDuena: boolean, 
     if (filas.length) await db.from('age_propuestas').insert(filas);
   }
   return { ok: true, ...r };
+}
+
+/* ---------- El Tester (2026-12-02): aprueba o no lo que los agentes dan por listo + conexiones ---------- */
+async function correrTester(db: SupabaseClient, uid: string, cfg: Config, uso: { total: number; porAgente: Map<string, number> }, p: Record<string, unknown>) {
+  const que = p.que === 'entregas' || p.que === 'conexiones' ? p.que : 'todo';
+  // Como mucho 2 pedidos a un motor gratis por vuelta (solo para entregas sin nada que medir).
+  let usados = 0;
+  const ia = async (sistema: string, usuario: string) => {
+    if (usados >= 2 || uso.total >= cfg.tope_dia || (uso.porAgente.get('tester') ?? 0) >= cfg.tope_agente) return null;
+    usados++;
+    try {
+      const r = await preguntarMotor(db, uid, cfg, sistema, usuario);
+      await sumarUso(db, uid, 'tester', r.motor, r.tokens);
+      return { texto: r.texto, motor: r.motor };
+    } catch { return null; }
+  };
+  const entregas = que === 'conexiones' ? [] : await probarEntregas(db, uid, ia);
+  const conexiones = que === 'entregas' ? [] : await probarConexiones(db, uid, (m) => claveDe(db, uid, m));
+
+  // Lo que se cayó (andaba y ahora no) queda como propuesta para que lo vea en Tu equipo, sin repetir.
+  const cayeron = conexiones.filter((c) => c.cayo);
+  if (cayeron.length) {
+    await db.from('age_propuestas').insert(cayeron.slice(0, 3).map((c) => ({
+      user_id: uid, agente: 'tester', texto: `Se cayó ${c.nombre}: ${c.detalle}`.slice(0, 400), porque: `Prueba de conexiones del ${hoyMza()} · sin IA`,
+    })));
+  }
+  return {
+    ok: true,
+    entregas: entregas.map((v) => ({ titulo: v.titulo, agente: v.agente, ok: v.ok, porque: v.porque, pruebas: v.pruebas })),
+    conexiones,
+  };
 }
