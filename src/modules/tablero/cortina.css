@@ -100,7 +100,7 @@
 .cortina-cab .cortina-cifras { flex: 1 1 auto; min-width: 0; }
 .cortina-cab h2 { margin: 0; font: 700 1rem var(--letra-titulo); text-transform: uppercase; letter-spacing: 0.16em; color: var(--acento-texto); text-shadow: var(--brillo); }
 .cortina-cifras { display: flex; gap: 12px; flex-wrap: wrap; font: 500 0.75rem var(--letra-dato); color: var(--texto-2); }
-.cortina-cifras b { font: 700 1rem var(--letra-dato); font-variant-numeric: tabular-nums; color: var(--texto); margin-right: 2px; }
+.cortina-cifras b { font: 700 1rem var(--letra-num); font-variant-numeric: tabular-nums; color: var(--texto); margin-right: 2px; }
 .cortina-cifras .alta b { color: var(--urgente-texto); }
 .cortina-cifras .xp b { color: var(--xp); }
 .cortina-ir { margin-left: auto; }
@@ -111,7 +111,7 @@
   background: var(--capa-2); border: 1px solid var(--borde-fuerte); border-top: 2px solid var(--acento-borde); transition: border-color var(--dur), background var(--dur), transform 200ms var(--curva); }
 .cortina-hoy-item:hover { border-color: var(--acento-borde); background: var(--capa-3); transform: translateY(-1px); }
 .cortina-hoy-item small { font: 600 0.62rem var(--letra-dato); text-transform: uppercase; letter-spacing: 0.1em; color: var(--texto-3); }
-.cortina-hoy-item b { font: 700 1.02rem/1.2 var(--letra-dato); font-variant-numeric: tabular-nums; color: var(--acento-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cortina-hoy-item b { font: 700 1.02rem/1.2 var(--letra-num); font-variant-numeric: tabular-nums; color: var(--acento-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cortina-hoy-item span { font-size: 0.74rem; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cortina-hoy-item.t-atencion { border-top-color: var(--atencion); }
 .cortina-hoy-item.t-atencion b { color: var(--atencion-texto); }

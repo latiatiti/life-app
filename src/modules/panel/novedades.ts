@@ -18,6 +18,14 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-12-02', area: 'Diseño', titulo: 'Letras nuevas: Consola',
+    que: [
+      'Títulos con Space Grotesk, en mayúscula como siempre.',
+      'Textos, fechas y detalles chicos con Inter: letra normal, más fácil de leer.',
+      'La letra de máquina (JetBrains Mono) quedó solo para los números y las cifras.',
+    ],
+  },
+  {
     fecha: '2026-12-01', area: 'Plata', titulo: 'Amigos conectados', nube: true,
     que: [
       'En Amigos, "+ Amigo" conecta tu libreta con la de alguien que tiene LIFE, buscándolo por su usuario. Él acepta y elige cómo te tiene anotado.',
