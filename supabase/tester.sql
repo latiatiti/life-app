@@ -21,11 +21,18 @@ create table if not exists public.age_conexiones (
   detalle     text,
   probado_at  timestamptz not null default now(),
   ultimo_ok   timestamptz,
+  created_at  timestamptz not null default now(),
   unique (user_id, servicio)
 );
 alter table public.age_conexiones enable row level security;
 drop policy if exists "propio_select" on public.age_conexiones;
 create policy "propio_select" on public.age_conexiones for select to authenticated using (user_id = auth.uid());
+
+-- La app lista cada tabla ordenada por created_at: age_motores y age_uso no la tenían y por eso
+-- Panel → Motores decía "Falta activar los motores" aunque la tabla estaba (no dejaba guardar claves).
+alter table public.age_motores add column if not exists created_at timestamptz not null default now();
+alter table public.age_uso add column if not exists created_at timestamptz not null default now();
+alter table public.age_conexiones add column if not exists created_at timestamptz not null default now();
 
 -- 3. Al pasar una tarea a 'a_probar', el Tester la prueba enseguida (pg_net sale al terminar la transacción).
 create or replace function public.age_tester_llamar(p_user uuid, p_que text)
