@@ -1131,6 +1131,14 @@ button.midia-txt:focus-visible { outline: 2px solid var(--acento); outline-offse
 /* Nubecitas de Tu equipo (2026-11-28, etapa 1): preguntas cortas con su botón, una por agente. */
 .eq-c-timon { --eq: oklch(84% 0.06 170); }
 .eq-c-morfi { --eq: oklch(78% 0.12 30); }
+/* El Controlador (2026-12-01): lo que encontró, con palabra e ícono (✓ al día / ● mirar). */
+.eq-c-controlador { --eq: oklch(82% 0.11 110); }
+.eq-c-tester { --eq: oklch(80% 0.14 25); }
+.eq-control { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.eq-control li { display: grid; grid-template-columns: 84px 1fr; gap: 8px; align-items: baseline; font-size: 0.86rem; overflow-wrap: anywhere; }
+.eq-control b { font: 0.7rem var(--letra-dato); letter-spacing: 0.06em; text-transform: uppercase; }
+.eq-control .ok b { color: var(--n-bien); }
+.eq-control .mirar b { color: var(--n-regular); }
 .eq-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .eq-nube { position: relative; margin-left: 18px; padding: 9px 11px; display: flex; flex-direction: column; gap: 6px;
   background: var(--capa-3); border: 1px solid color-mix(in srgb, var(--eq) 45%, var(--borde)); animation: eq-sale 320ms var(--resorte) both; }
@@ -1261,3 +1269,9 @@ button.midia-txt:focus-visible { outline: 2px solid var(--acento); outline-offse
 .ami-conectado { color: var(--acento); }
 .ami-corrido { color: var(--texto-3); font-weight: 400; font-size: 0.8rem; }
 @media (max-width: 520px) { .ami-historial li { grid-template-columns: 46px minmax(0, 1fr) 80px; } .ami-corrido { display: none; } }
+
+/* Tester (2026-12-02): veredictos y conexiones con la escala de colores de siempre */
+.eq-control .falla b { color: var(--n-mal); }
+.eq-control .aviso b, .eq-control .sin_config b { color: var(--n-regular); }
+.eq-control .sin_config b { opacity: 0.85; }
+.eq-porque { display: block; font-size: 0.78rem; }

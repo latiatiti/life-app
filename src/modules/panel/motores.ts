@@ -79,6 +79,17 @@ async function llamar(cuerpo: Record<string, unknown>) {
 
 export interface ResultadoRonda { propuestas: number; usados: number; tope: number; agentes: Array<{ agente: string; estado: string; propuestas?: number; motor?: string; error?: string }> }
 export const ponerATrabajar = (agentes?: string[]) => llamar({ accion: 'ronda', agentes }) as Promise<unknown> as Promise<ResultadoRonda>;
+/** El Controlador (2026-12-01): sin controles = todos. Corre solo cada día a las 7:30 y también al toque. */
+export type Control = 'tablero' | 'cuentas' | 'agenda';
+export interface Hallazgo { control: Control; ok: boolean; texto: string }
+export interface ResultadoControl { hallazgos: Hallazgo[]; hechas: string[]; avanzadas: string[]; posibles: string[]; motor: string }
+export const controlar = (controles?: Control[]) => llamar({ accion: 'controlar', controles }) as Promise<unknown> as Promise<ResultadoControl>;
+/** El Tester (2026-12-02): prueba lo que espera 'a_probar' y las conexiones (0 tokens). */
+export type EstadoConexion = 'ok' | 'falla' | 'sin_config' | 'aviso';
+export interface Conexion { id?: string; servicio: string; nombre: string; estado: EstadoConexion; detalle: string; probado_at?: string; ultimo_ok?: string | null }
+export interface ResultadoTester { entregas: Array<{ titulo: string; agente: string; ok: boolean | null; porque: string }>; conexiones: Conexion[] }
+export const TABLA_CONEXIONES = 'age_conexiones';
+export const probarTester = (que?: 'entregas' | 'conexiones') => llamar({ accion: 'tester', que }) as Promise<unknown> as Promise<ResultadoTester>;
 export const probarMotor = (motor: 'groq' | 'openrouter' | 'gemini') => llamar({ accion: 'probar', motor }) as Promise<{ ok: boolean; error?: string }>;
 
 export async function guardarClave(motor: 'groq' | 'openrouter' | 'gemini', clave: string) {

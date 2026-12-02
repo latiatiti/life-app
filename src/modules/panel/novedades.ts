@@ -18,6 +18,23 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-12-02', area: 'Base', titulo: 'El Tester: nada pasa a Hecho sin probarlo', nube: true,
+    que: [
+      'Agente nuevo en Tu equipo. Cuando un agente dice "listo", el Tester lo prueba solo (que el dato esté cargado, que la vista previa se arme, que la nube esté aplicada) y te lo trae digerido como checklist: ✓ está hecha / ✗ no está / ? no sé, con el porqué. Vos la cerrás con un toque (Pasar a Hecho) o la devolvés al agente.',
+      'Conexiones: cada mañana prueba sin gastar IA si andan la base, Groq, OpenRouter, Gemini, GitHub, el conector de Claude, el WhatsApp, los recordatorios y la sodería. Si algo que andaba se cae, te deja el aviso. Nunca muestra tus claves.',
+      'Las tarjetas del Tablero que el Controlador pasa a Hecho ahora quedan firmadas por el Tester.',
+    ],
+  },
+  {
+    fecha: '2026-12-01', area: 'Tablero', titulo: 'El Controlador: que lo pendiente venga al día', nube: true,
+    que: [
+      'Agente nuevo en Tu equipo. Todos los días a las 7:30 mira las tarjetas del Tablero que nombran un cambio de LIFE: si ya se publicó y está en la nube, tilda esos pasos y, si no queda nada tuyo, la pasa a Hecho (y suma la experiencia).',
+      'Lo que solo se parece a algo publicado no lo toca: te deja la nota "puede que…" para que decidas.',
+      'Controles que le podés pedir al toque: ¿avanzaron mis pendientes?, ¿cuentas al día? (gastos sin cargar, pagos y cobros vencidos sin marcar) y ¿se pisan actividades? (próximos 7 días).',
+      'Gasta casi nada: reglas gratis y como mucho 1 pedido por día a un modelo gratis. La plata real la sigue cuadrando Timón una vez por semana.',
+    ],
+  },
+  {
     fecha: '2026-12-01', area: 'Plata', titulo: 'Amigos conectados', nube: true,
     que: [
       'En Amigos, "+ Amigo" conecta tu libreta con la de alguien que tiene LIFE, buscándolo por su usuario. Él acepta y elige cómo te tiene anotado.',
