@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { hoy, sumarDias } from '../core/format';
 import {
-  TABLA_TRABAJOS, agenteDe, haceCuanto, nombreAgente, pedir, recientes, responder, situacion, usePropuestas, useTrabajos,
+  TABLA_TRABAJOS, agenteDe, darOk, devolver, haceCuanto, nombreAgente, pedir, recientes, responder, situacion, usePropuestas, useTrabajos,
   type AlTablero, type Propuesta, type Trabajo,
 } from '../modules/panel/agentes';
 import { Modal } from '../ui/ui';
@@ -221,14 +221,17 @@ const LUZ: Record<EstadoConexion, { icono: string; palabra: string }> = {
   ok: { icono: '✓', palabra: 'Anda' }, falla: { icono: '▼', palabra: 'Falla' }, sin_config: { icono: '○', palabra: 'Sin armar' }, aviso: { icono: '●', palabra: 'Mirar' },
 };
 const VEREDICTO: Record<string, { icono: string; palabra: string; clase: string }> = {
-  aprobada: { icono: '✓', palabra: 'Aprobada', clase: 'ok' }, no_aprobada: { icono: '✗', palabra: 'No aprobada', clase: 'falla' }, a_medias: { icono: '?', palabra: 'Mirala vos', clase: 'aviso' },
+  aprobada: { icono: '✓', palabra: 'Está hecha', clase: 'ok' }, no_aprobada: { icono: '✗', palabra: 'No está', clase: 'falla' }, a_medias: { icono: '?', palabra: 'No sé', clase: 'aviso' },
 };
 function Tester({ trabajos }: { trabajos: Trabajo[] }) {
   const { filas: conexiones, error: sinTabla } = useTabla<Conexion & { id: string }>(TABLA_CONEXIONES);
   const [corriendo, setCorriendo] = useState(false);
   const [error, setError] = useState('');
   const aProbar = trabajos.filter((t) => t.estado === 'a_probar');
-  const ultimos = recientes(trabajos.filter((t) => t.veredicto && t.estado !== 'a_probar')).slice(0, 5);
+  // Lo que ya probó y espera tu toque: primero lo que está hecho (se confirma de una), después lo que no.
+  const paraVos = recientes(trabajos.filter((t) => t.estado === 'espera_ok' && t.veredicto))
+    .sort((a, b) => (a.veredicto === 'aprobada' ? 0 : 1) - (b.veredicto === 'aprobada' ? 0 : 1));
+  const hechas = paraVos.filter((t) => t.veredicto === 'aprobada');
   const ultimaNota = (t: Trabajo) => [...(t.novedades ?? [])].reverse().find((n) => n.agente === 'tester')?.texto ?? '';
   const orden: EstadoConexion[] = ['falla', 'aviso', 'sin_config', 'ok'];
   const lista = [...conexiones].sort((a, b) => orden.indexOf(a.estado) - orden.indexOf(b.estado));
@@ -240,14 +243,27 @@ function Tester({ trabajos }: { trabajos: Trabajo[] }) {
   }
   return (<>
     <div className="eq-bloque">
-      <span className="etq-dato">Para probar · {aProbar.length}</span>
-      {!aProbar.length && !ultimos.length && <p className="nota">Nada esperando. Cuando un agente diga "listo", aparece acá y lo prueba solo.</p>}
-      <ul className="eq-control" aria-live="polite">
-        {aProbar.map((t) => <li key={t.id} className="aviso"><b>● Probando</b><span>{t.titulo} <span className="nota">· {nombreAgente(t.agente)}</span></span></li>)}
-        {ultimos.map((t) => { const v = VEREDICTO[t.veredicto!]; return (
-          <li key={t.id} className={v.clase}><b>{v.icono} {v.palabra}</b><span>{t.titulo}<span className="nota eq-porque">{ultimaNota(t)}</span></span></li>
+      <span className="etq-dato">Para tu OK · {paraVos.length}{aProbar.length ? ` · probando ${aProbar.length}` : ''}</span>
+      {!paraVos.length && !aProbar.length && <p className="nota">Nada para confirmar. Cuando un agente diga "listo", el Tester lo prueba y te lo trae acá.</p>}
+      <ul className="eq-control eq-check" aria-live="polite">
+        {paraVos.map((t) => { const v = VEREDICTO[t.veredicto!]; return (
+          <li key={t.id} className={v.clase}>
+            <b>{v.icono} {v.palabra}</b>
+            <span>{t.titulo} <span className="nota">· {nombreAgente(t.agente)}</span><span className="nota eq-porque">{ultimaNota(t)}</span>
+              <span className="ag-botones">
+                {t.veredicto === 'aprobada'
+                  ? <button type="button" className="btn btn-primario" onClick={() => void darOk(t)}>✓ Pasar a Hecho</button>
+                  : <>
+                    <button type="button" className="btn btn-primario" onClick={() => void devolver(t, `El Tester dice: ${ultimaNota(t)}`.slice(0, 300))}>Devolver al agente</button>
+                    <button type="button" className="btn" onClick={() => void darOk(t)}>Igual está hecha</button>
+                  </>}
+              </span>
+            </span>
+          </li>
         ); })}
+        {aProbar.map((t) => <li key={t.id} className="aviso"><b>● Probando</b><span>{t.titulo} <span className="nota">· {nombreAgente(t.agente)}</span></span></li>)}
       </ul>
+      {hechas.length > 1 && <div className="ag-botones"><button type="button" className="btn btn-primario" onClick={() => { for (const t of hechas) void darOk(t); }}>✓ Pasar las {hechas.length} hechas</button></div>}
     </div>
     <div className="eq-bloque">
       <span className="etq-dato">Conexiones{lista.length ? ` · ${malas ? `${malas} con falla` : 'sin fallas'}` : ''}</span>
@@ -258,7 +274,7 @@ function Tester({ trabajos }: { trabajos: Trabajo[] }) {
           ))}
         </ul>
       )}
-      <div className="ag-botones"><button type="button" className="btn btn-primario" disabled={corriendo} onClick={() => void probar()}>{corriendo ? 'Probando…' : 'Probar ahora'}</button></div>
+      <div className="ag-botones"><button type="button" className="btn" disabled={corriendo} onClick={() => void probar()}>{corriendo ? 'Probando…' : 'Probar ahora'}</button></div>
       {error && <p className="nota">{error}</p>}
       <p className="nota">Prueba solo cada mañana a las 7:35 sin gastar IA. Nunca muestra tus claves: solo si están y si andan.</p>
     </div>

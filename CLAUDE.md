@@ -165,7 +165,7 @@ Después: salud, hábitos, tareas programadas, auto, calendario con carga rápid
 
 ## Tester (2026-12-02, pedido de ella, boceto `diseno/tester-boceto.html` en project-files)
 - Agente `tester` en `AGENTES` y Tu equipo (bloque Para probar + Conexiones + "Probar ahora"). Lógica en `supabase/functions/agentes-ronda/tester.ts` (acción `tester`, `que` = entregas | conexiones | todo). SQL `supabase/tester.sql`: estado `a_probar` en `age_trabajos` + columnas `prueba`, `veredicto`, `probado_at`; tabla `age_conexiones` (una fila por servicio, solo lectura para la app, nunca guarda claves); trigger que llama al Tester apenas una tarea pasa a `a_probar`; cron 7:35 Mendoza.
-- **Conector 1.7.0: `agentes_anotar` con `listo=true` ya NO va a `espera_ok`: va a `a_probar`.** El agente manda `prueba` ({tabla, donde, minimo, desde}) o el link del PR para que se pueda medir. Aprobada → `hecho` (o `espera_ok` si el PR falta publicar); No aprobada → `en_curso` + vuelta; 3.ª vuelta o sin forma de probar → `espera_ok`. `tester_ver` trae veredictos y conexiones.
+- **Conector 1.7.0: `agentes_anotar` con `listo=true` ya NO va a `espera_ok`: va a `a_probar`.** El agente manda `prueba` ({tabla, donde, minimo, desde}) o el link del PR para que se pueda medir. Pedido de ella: el Tester NO cierra nada solo; todo queda `espera_ok` con `veredicto` (aprobada / no_aprobada / a_medias) y en Tu equipo → Tester le aparece como checklist "Para tu OK" (✓ Pasar a Hecho, uno o todos / Devolver al agente / Igual está hecha). `tester_ver` trae veredictos y conexiones.
 - El Controlador sigue pasando a Hecho las tarjetas del Tablero con PR publicado y nube aplicada, pero la novedad la firma "Tester: aprobada (…)" (mismas pruebas, sin repetir).
 
 ## Cerebro de LIFE (2026-11-30, `docs/cerebro/`)

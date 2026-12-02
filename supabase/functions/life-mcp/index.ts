@@ -303,7 +303,7 @@ const HERRAMIENTAS = [
   },
   {
     name: 'agentes_anotar',
-    description: 'Cada agente de LIFE (Zonka, Lupita, Sapires, Gonzalito, el hilo constructor) anota acá lo que va haciendo, y ella lo ve en vivo en Panel → Agentes. Sin id ni coincidencia de título crea la tarea (mandá estaciones, ej. [{nombre:"Planifica",agente:"sapires"},{nombre:"Hace",agente:"constructor"},{nombre:"Controla",agente:"lupita"},{nombre:"Seguridad",agente:"gonzalito"}]). Con id o titulo la actualiza: estacion pasa esa estación a "ahora" (las anteriores quedan hechas), devuelta=true suma una vuelta (el control la rechazó) y vuelve a la estación anterior, listo=true la pasa al Tester (estado a_probar): él la prueba sola y la deja Hecha o te la devuelve con el porqué; mandá prueba para que pueda medirla (ej. {tabla:"ali_comidas", donde:{fecha:"2026-12-02"}}) o el link del PR. El que controla nunca es el mismo que hizo. Siempre sumá una novedad corta de qué hiciste.',
+    description: 'Cada agente de LIFE (Zonka, Lupita, Sapires, Gonzalito, el hilo constructor) anota acá lo que va haciendo, y ella lo ve en vivo en Panel → Agentes. Sin id ni coincidencia de título crea la tarea (mandá estaciones, ej. [{nombre:"Planifica",agente:"sapires"},{nombre:"Hace",agente:"constructor"},{nombre:"Controla",agente:"lupita"},{nombre:"Seguridad",agente:"gonzalito"}]). Con id o titulo la actualiza: estacion pasa esa estación a "ahora" (las anteriores quedan hechas), devuelta=true suma una vuelta (el control la rechazó) y vuelve a la estación anterior, listo=true la pasa al Tester (estado a_probar): él la prueba sola y se la lleva a ella como checklist (está hecha / no está hecha) para que la cierre con un toque; mandá prueba para que pueda medirla (ej. {tabla:"ali_comidas", donde:{fecha:"2026-12-02"}}) o el link del PR. El que controla nunca es el mismo que hizo. Siempre sumá una novedad corta de qué hiciste.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -315,7 +315,7 @@ const HERRAMIENTAS = [
         estacion: { type: 'string', description: 'Nombre de la estación en la que está ahora.' },
         novedad: { type: 'string', description: 'Qué hiciste, en una línea simple.' },
         devuelta: { type: 'boolean', description: 'El control la rechazó: vuelve a la estación anterior y suma una vuelta (máx. 3, después decide ella).' },
-        listo: { type: 'boolean', description: 'Terminaron las estaciones: pasa al Tester (a_probar), que la aprueba (Hecho) o la devuelve.' },
+        listo: { type: 'boolean', description: 'Terminaron las estaciones: pasa al Tester (a_probar), que la prueba y se la deja a ella para el OK final.' },
         prueba: { description: 'Qué tiene que encontrar el Tester para aprobarla: {tabla, donde:{columna:valor}, minimo?, desde?} o una lista. Tablas de ella (eco_, ali_, dia_…).', anyOf: [{ type: 'object' }, { type: 'array', items: { type: 'object' } }] },
         nota: { type: 'number', description: 'Cómo salió, % contra lo esperado (100 = justo).' },
         link: { type: 'string', description: 'PR, vista previa, boceto o informe.' },

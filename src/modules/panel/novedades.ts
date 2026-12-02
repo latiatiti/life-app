@@ -20,7 +20,7 @@ export const NOVEDADES: Novedad[] = [
   {
     fecha: '2026-12-02', area: 'Base', titulo: 'El Tester: nada pasa a Hecho sin probarlo', nube: true,
     que: [
-      'Agente nuevo en Tu equipo. Cuando un agente dice "listo", el Tester lo prueba solo (que el dato esté cargado, que la vista previa se arme, que la nube esté aplicada) y lo deja Aprobado (pasa a Hecho y te avisa) o No aprobado (vuelve al agente con el porqué; a la 3.ª vuelta decidís vos).',
+      'Agente nuevo en Tu equipo. Cuando un agente dice "listo", el Tester lo prueba solo (que el dato esté cargado, que la vista previa se arme, que la nube esté aplicada) y te lo trae digerido como checklist: ✓ está hecha / ✗ no está / ? no sé, con el porqué. Vos la cerrás con un toque (Pasar a Hecho) o la devolvés al agente.',
       'Conexiones: cada mañana prueba sin gastar IA si andan la base, Groq, OpenRouter, Gemini, GitHub, el conector de Claude, el WhatsApp, los recordatorios y la sodería. Si algo que andaba se cae, te deja el aviso. Nunca muestra tus claves.',
       'Las tarjetas del Tablero que el Controlador pasa a Hecho ahora quedan firmadas por el Tester.',
     ],

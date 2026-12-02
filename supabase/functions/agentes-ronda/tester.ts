@@ -8,8 +8,8 @@
 //                 Netlify en GitHub), y si ya se publicó, que el SQL esté en la nube (nubeLista del Controlador).
 //              3. Sin nada que medir: UN pedido a un motor gratis compara lo pedido con lo que anotó el agente.
 //                 Sin motor → queda para el OK de ella (no se aprueba a ciegas).
-//            Aprobada → 'hecho' (o 'espera_ok' si falta su "va"). No aprobada → vuelve al agente con el
-//            porqué y suma una vuelta; a la 3.ª vuelta decide ella ('espera_ok').
+//            Siempre queda 'espera_ok' con su veredicto (aprobada / no_aprobada / a_medias): a ella le llega
+//            como checklist digerido y la cierra con un toque (Hecho) o la devuelve al agente.
 // Conexiones → una prueba de 0 tokens por servicio (listar modelos, latido, consulta chica) y queda en
 //            age_conexiones. Nunca devuelve ni guarda una clave: solo si está y si anda.
 //
@@ -121,17 +121,16 @@ export async function probarEntregas(db: SupabaseClient, uid: string, ia: Pregun
     const mal = pruebas.filter((p) => p.ok === false);
     const dudas = pruebas.filter((p) => p.ok === null);
     const ok: boolean | null = mal.length ? false : dudas.length ? null : true;
-    const vueltas = Number(t.vueltas ?? 0) + (ok === false ? 1 : 0);
-    let estado: string; let porque: string;
-    if (ok === true && !faltaVa) { estado = 'hecho'; porque = 'Aprobada'; }
-    else if (ok === true) { estado = 'espera_ok'; porque = 'Aprobada: falta tu "va" para publicarla'; }
-    else if (ok === false && vueltas >= 3) { estado = 'espera_ok'; porque = `No aprobada por 3.ª vez: decidís vos`; }
-    else if (ok === false) { estado = 'en_curso'; porque = 'No aprobada: vuelve al agente'; }
-    else { estado = 'espera_ok'; porque = 'No la pude probar del todo: mirala vos'; }
+    // Pedido de ella (2026-12-02): el Tester no cierra nada solo. Todo le llega digerido como checklist
+    // ("está hecha / no está hecha / no pude saber") y ella lo termina de aprobar con un toque.
+    const vueltas = Number(t.vueltas ?? 0);
+    const estado = 'espera_ok';
+    const porque = ok === true ? (faltaVa ? 'Está hecha: falta tu "va" para publicarla' : 'Está hecha')
+      : ok === false ? 'No está hecha' : 'No pude saber si está hecha';
 
     const detalle = pruebas.map((p) => `${p.ok === true ? '✓' : p.ok === false ? '✗' : '?'} ${p.texto}`).join(' · ');
     const estaciones = ((t.estaciones ?? []) as Json[]).filter((e) => e.agente !== 'tester');
-    estaciones.push({ nombre: `Tester: ${ok === true ? 'aprobada' : ok === false ? 'no aprobada' : 'a medias'}`, agente: 'tester', estado: ok === true ? 'hecho' : 'ahora' });
+    estaciones.push({ nombre: `Tester: ${ok === true ? 'aprobada' : ok === false ? 'no aprobada' : 'a medias'}`, agente: 'tester', estado: 'hecho' });
     const novedades = [...((t.novedades ?? []) as Json[]), { fecha: ahora(), agente: 'tester', texto: `${porque}. ${detalle}`.slice(0, 600) }].slice(-60);
     await db.from('age_trabajos').update({ estado, vueltas, estaciones, novedades, probado_at: ahora(), veredicto: ok === true ? 'aprobada' : ok === false ? 'no_aprobada' : 'a_medias' })
       .eq('id', t.id).eq('user_id', uid);
