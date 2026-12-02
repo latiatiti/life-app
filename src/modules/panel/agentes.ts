@@ -14,7 +14,8 @@ export const TABLA_TRABAJOS = 'age_trabajos';
 export const TABLA_PROPUESTAS = 'age_propuestas';
 
 /** pedido = ella se lo pidió desde el Inicio y todavía ningún Claude lo tomó. */
-export type EstadoTrabajo = 'pedido' | 'en_curso' | 'espera_ok' | 'hecho' | 'frenado';
+/** a_probar = un agente dijo listo y el Tester lo está probando (2026-12-02). */
+export type EstadoTrabajo = 'pedido' | 'en_curso' | 'a_probar' | 'espera_ok' | 'hecho' | 'frenado';
 export type EstadoEstacion = 'hecho' | 'ahora' | 'falta';
 export interface Estacion { nombre: string; agente?: string; estado: EstadoEstacion }
 export interface NovedadAgente { fecha: string; agente?: string; texto: string }
@@ -29,6 +30,9 @@ export interface Trabajo extends Fila {
   novedades: NovedadAgente[];
   nota?: number | null;
   link?: string | null;
+  prueba?: unknown;
+  veredicto?: 'aprobada' | 'no_aprobada' | 'a_medias' | null;
+  probado_at?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -65,6 +69,8 @@ export const AGENTES: Agente[] = [
   { id: 'lupita', nombre: 'Lupita', inicial: 'L', hace: 'Usabilidad: que cada pantalla sea práctica y clara', llamar: 'Llamá a Lupita' },
   { id: 'sapires', nombre: 'Sapires', inicial: 'S', hace: 'Estructura y diseño: ordena la información con forma', llamar: 'Llamá a Sapires' },
   { id: 'gonzalito', nombre: 'Técnico', inicial: 'T', hace: 'Técnico en seguridad: que el sistema ande, esté protegido y respaldado. Trabaja con Claude (y con los gratis si hace falta)', llamar: 'Llamá al Técnico (o a Gonzalito)' },
+  { id: 'controlador', nombre: 'Controlador', inicial: 'C', hace: 'Una vez por día controla que lo pendiente venga al día: tarjetas ya hechas o avanzadas, plata cargada y actividades que no se pisen', llamar: 'Llamá al Controlador' },
+  { id: 'tester', nombre: 'Tester', inicial: 'T', hace: 'Prueba cada entrega antes de darla por hecha (Aprobada / No aprobada) y vigila que las conexiones anden', llamar: 'Llamá al Tester' },
   { id: 'constructor', nombre: 'Constructor', inicial: 'C', hace: 'Los hilos que hacen el código y el PR con vista previa', llamar: 'Lo abre el chat del proyecto' },
   { id: 'hermes', nombre: 'Hermes', inicial: 'H', hace: 'Agente que aprende habilidades solo, en tu PC. Se está analizando si suma', llamar: 'Todavía no', enAnalisis: true },
 ];
@@ -79,7 +85,7 @@ export const nombreAgente = (id?: string | null) => agenteDe(id)?.nombre ?? (id 
 export const useTrabajos = () => useTabla<Trabajo>(TABLA_TRABAJOS);
 export const usePropuestas = () => useTabla<Propuesta>(TABLA_PROPUESTAS);
 
-export const abierto = (t: Trabajo) => t.estado === 'pedido' || t.estado === 'en_curso' || t.estado === 'espera_ok';
+export const abierto = (t: Trabajo) => t.estado === 'pedido' || t.estado === 'en_curso' || t.estado === 'a_probar' || t.estado === 'espera_ok';
 const instante = (t: Trabajo) => t.updated_at ?? t.created_at ?? '';
 export const recientes = (ts: Trabajo[]) => [...ts].sort((a, b) => instante(b).localeCompare(instante(a)));
 

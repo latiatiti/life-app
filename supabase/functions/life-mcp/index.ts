@@ -303,8 +303,14 @@ const HERRAMIENTAS = [
     annotations: { readOnlyHint: true },
   },
   {
+    name: 'tester_ver',
+    description: 'El Tester de LIFE: qué tareas de agentes esperan prueba (a_probar), los últimos veredictos (aprobada / no aprobada con el porqué) y el estado de cada conexión (base, Groq, OpenRouter, Gemini, GitHub, conector, WhatsApp, recordatorios, sodería, mail, fotos): ok / falla / sin_config con el detalle. Nunca muestra claves. Usalo para contestar "¿anda tal API?" o "¿quedó hecha tal tarea?".',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: 'agentes_anotar',
-    description: 'Cada agente de LIFE (Zonka, Lupita, Sapires, Gonzalito, el hilo constructor) anota acá lo que va haciendo, y ella lo ve en vivo en Panel → Agentes. Sin id ni coincidencia de título crea la tarea (mandá estaciones, ej. [{nombre:"Planifica",agente:"sapires"},{nombre:"Hace",agente:"constructor"},{nombre:"Controla",agente:"lupita"},{nombre:"Seguridad",agente:"gonzalito"}]). Con id o titulo la actualiza: estacion pasa esa estación a "ahora" (las anteriores quedan hechas), devuelta=true suma una vuelta (el control la rechazó) y vuelve a la estación anterior, listo=true la deja esperando el OK de ella. El que controla nunca es el mismo que hizo. Siempre sumá una novedad corta de qué hiciste.',
+    description: 'Cada agente de LIFE (Zonka, Lupita, Sapires, Gonzalito, el hilo constructor) anota acá lo que va haciendo, y ella lo ve en vivo en Panel → Agentes. Sin id ni coincidencia de título crea la tarea (mandá estaciones, ej. [{nombre:"Planifica",agente:"sapires"},{nombre:"Hace",agente:"constructor"},{nombre:"Controla",agente:"lupita"},{nombre:"Seguridad",agente:"gonzalito"}]). Con id o titulo la actualiza: estacion pasa esa estación a "ahora" (las anteriores quedan hechas), devuelta=true suma una vuelta (el control la rechazó) y vuelve a la estación anterior, listo=true la pasa al Tester (estado a_probar): él la prueba sola y se la lleva a ella como checklist (está hecha / no está hecha) para que la cierre con un toque; mandá prueba para que pueda medirla (ej. {tabla:"ali_comidas", donde:{fecha:"2026-12-02"}}) o el link del PR. El que controla nunca es el mismo que hizo. Siempre sumá una novedad corta de qué hiciste.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -316,7 +322,8 @@ const HERRAMIENTAS = [
         estacion: { type: 'string', description: 'Nombre de la estación en la que está ahora.' },
         novedad: { type: 'string', description: 'Qué hiciste, en una línea simple.' },
         devuelta: { type: 'boolean', description: 'El control la rechazó: vuelve a la estación anterior y suma una vuelta (máx. 3, después decide ella).' },
-        listo: { type: 'boolean', description: 'Terminaron las estaciones: queda esperando el OK de ella.' },
+        listo: { type: 'boolean', description: 'Terminaron las estaciones: pasa al Tester (a_probar), que la prueba y se la deja a ella para el OK final.' },
+        prueba: { description: 'Qué tiene que encontrar el Tester para aprobarla: {tabla, donde:{columna:valor}, minimo?, desde?} o una lista. Tablas de ella (eco_, ali_, dia_…).', anyOf: [{ type: 'object' }, { type: 'array', items: { type: 'object' } }] },
         nota: { type: 'number', description: 'Cómo salió, % contra lo esperado (100 = justo).' },
         link: { type: 'string', description: 'PR, vista previa, boceto o informe.' },
       },
@@ -904,7 +911,7 @@ async function agentesVer(db: SupabaseClient, q: Quien, args: Json) {
   if (args.agente) { tq = tq.eq('agente', agenteId(args.agente)); pq = pq.eq('agente', agenteId(args.agente)); }
   const [{ data: ts, error: e1 }, { data: ps, error: e2 }] = await Promise.all([tq, pq]);
   if (e1 || e2) throw new ErrorUso('El panel de agentes todavía no está activado en la nube (supabase/agentes.sql).');
-  const trabajos = (ts as Json[]).filter((t) => args.incluir_cerradas || t.estado === 'pedido' || t.estado === 'en_curso' || t.estado === 'espera_ok').slice(0, 20)
+  const trabajos = (ts as Json[]).filter((t) => args.incluir_cerradas || ['pedido', 'en_curso', 'a_probar', 'espera_ok'].includes(String(t.estado))).slice(0, 20)
     .map((t) => ({ id: t.id, titulo: t.titulo, agente: t.agente, receta: t.receta, estado: t.estado, estaciones: t.estaciones, vueltas: t.vueltas, nota: t.nota, link: t.link, ultimas: ((t.novedades as Json[]) ?? []).slice(-5) }));
   const propuestas = (ps as Json[]).map((p) => ({ id: p.id, agente: p.agente, texto: p.texto, estado: p.estado, respuesta: p.respuesta, respondida_at: p.respondida_at }));
   const pedidos = trabajos.filter((t) => t.estado === 'pedido');
@@ -920,7 +927,7 @@ async function agentesAnotar(db: SupabaseClient, q: Quien, args: Json) {
     if (!t) throw new ErrorUso('No encontré esa tarea. Mirá agentes_ver.');
   } else if (args.titulo) {
     const v = sinTildes(String(args.titulo));
-    const { data, error } = await db.from('age_trabajos').select('*').eq('user_id', q.userId).in('estado', ['pedido', 'en_curso', 'espera_ok']);
+    const { data, error } = await db.from('age_trabajos').select('*').eq('user_id', q.userId).in('estado', ['pedido', 'en_curso', 'a_probar', 'espera_ok']);
     if (error) throw new ErrorUso('El panel de agentes todavía no está activado en la nube (supabase/agentes.sql).');
     const c = (data as Json[]).filter((x) => sinTildes(String(x.titulo)).includes(v));
     if (c.length > 1) return { ok: false, aviso: 'Hay varias que coinciden: decime cuál (por id).', opciones: c.map((x) => ({ id: x.id, titulo: x.titulo })) };
@@ -951,12 +958,13 @@ async function agentesAnotar(db: SupabaseClient, q: Quien, args: Json) {
     estado = 'en_curso';
   }
   if (estado === 'pedido') estado = 'en_curso'; // un Claude lo tomó
-  if (args.listo) { estaciones = estaciones.map((e) => ({ ...e, estado: 'hecho' as const })); estado = 'espera_ok'; }
+  if (args.listo) { estaciones = estaciones.map((e) => ({ ...e, estado: 'hecho' as const })); estado = 'a_probar'; }
 
   const cambios: Json = { estaciones, vueltas, estado, updated_at: ahoraIso() };
   const actual = estaciones.find((e) => e.estado === 'ahora');
   cambios.agente = actual?.agente ?? agente;
   if (args.receta) cambios.receta = String(args.receta);
+  if (args.prueba && typeof args.prueba === 'object') cambios.prueba = args.prueba;
   if (args.link) cambios.link = String(args.link);
   if (args.nota !== undefined) cambios.nota = Math.round(Number(args.nota));
   if (novedad) cambios.novedades = [...((t?.novedades as Json[]) ?? []), novedad].slice(-60);
@@ -970,8 +978,24 @@ async function agentesAnotar(db: SupabaseClient, q: Quien, args: Json) {
   const { data, error } = await db.from('age_trabajos').update(cambios).eq('id', t.id as string).eq('user_id', q.userId).select().single();
   if (error) throw new ErrorUso(error.message);
   const registro = await anotar(db, q, 'modificar', 'age_trabajos', t.id as string, t, data);
+  if (args.listo) return { ok: true, registro_id: registro, id: t.id, estado, aviso: 'La prueba el Tester ahora: mirá su veredicto con tester_ver en un minuto.' };
   const aviso = vueltas >= 3 && args.devuelta ? 'Ya van 3 vueltas: no la sigas corrigiendo solo, dejala con listo=true y una novedad para que decida ella.' : undefined;
   return { ok: true, registro_id: registro, id: t.id, estado, estacion: actual?.nombre, vueltas, aviso };
+}
+
+async function testerVer(db: SupabaseClient, q: Quien) {
+  const [{ data: cx }, { data: ts }] = await Promise.all([
+    db.from('age_conexiones').select('servicio, nombre, estado, detalle, probado_at, ultimo_ok').eq('user_id', q.userId).order('servicio'),
+    db.from('age_trabajos').select('id, titulo, agente, estado, veredicto, probado_at, vueltas, novedades').eq('user_id', q.userId)
+      .or('estado.eq.a_probar,veredicto.not.is.null').order('updated_at', { ascending: false }).limit(15),
+  ]);
+  const ultimaDelTester = (t: Json) => [...((t.novedades as Json[]) ?? [])].reverse().find((n) => n.agente === 'tester')?.texto ?? null;
+  return {
+    a_probar: ((ts ?? []) as Json[]).filter((t) => t.estado === 'a_probar').map((t) => ({ id: t.id, titulo: t.titulo, agente: t.agente })),
+    veredictos: ((ts ?? []) as Json[]).filter((t) => t.veredicto).map((t) => ({ id: t.id, titulo: t.titulo, agente: t.agente, veredicto: t.veredicto, estado: t.estado, vueltas: t.vueltas, probado_at: t.probado_at, porque: ultimaDelTester(t) })),
+    conexiones: cx ?? [],
+    aviso: cx?.length ? undefined : 'El Tester todavía no probó las conexiones (falta aplicar supabase/tester.sql o tocar "Probar ahora" en Tu equipo).',
+  };
 }
 
 async function agentesProponer(db: SupabaseClient, q: Quien, args: Json) {
@@ -1010,6 +1034,7 @@ async function ejecutar(db: SupabaseClient, q: Quien, nombre: string, args: Json
   if (nombre === 'agentes_ver') return agentesVer(db, q, args);
   if (nombre === 'agentes_anotar') return agentesAnotar(db, q, args);
   if (nombre === 'agentes_proponer') return agentesProponer(db, q, args);
+  if (nombre === 'tester_ver') return testerVer(db, q);
   if (nombre === 'whatsapp_chats') return whatsappChats(db, q, args);
   if (nombre === 'whatsapp_leer') return whatsappLeer(db, q, args);
   if (nombre === 'whatsapp_enviar') return whatsappEnviar(db, q, args);
@@ -1168,7 +1193,7 @@ async function atender(db: SupabaseClient, q: Quien, m: Json): Promise<Json | nu
       return ok({
         protocolVersion: typeof params.protocolVersion === 'string' ? params.protocolVersion : '2025-06-18',
         capabilities: { tools: {} },
-        serverInfo: { name: 'LIFE', version: '1.7.0' },
+        serverInfo: { name: 'LIFE', version: '1.8.0' },
         instructions: 'LIFE es la app personal de la usuaria (economía, pagos, entreno, stock, comida, compras, día). ' +
           'Hablale en español rioplatense. Llamá primero a que_hay para ver tablas y columnas. ' +
           'Para su semana y su tiempo: ver_semana muestra cada día con sueño, fijo, cosas de todos los días y tiempo libre; ' +
