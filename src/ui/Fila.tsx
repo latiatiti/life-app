@@ -13,7 +13,7 @@ import './fila.css';
  * (ingreso verde, atención naranja, urgente rojo) y siempre con palabra o signo.
  * =================================================================================== */
 
-export type TonoFila = 'ingreso' | 'bien' | 'atencion' | 'urgente';
+export type TonoFila = 'ingreso' | 'egreso' | 'entra' | 'sale' | 'bien' | 'atencion' | 'urgente';
 
 /** Íconos de línea fina (16 × 16) para filas. */
 const TRAZOS = {

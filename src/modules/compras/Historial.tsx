@@ -21,7 +21,7 @@ export function PantallaHistorial() {
     <div className="pila">
       <div className="grilla-cifras compacta">
         <div className="cifra"><span className="cifra-etq">Compras este mes</span><strong className="cifra-val">{mes.length}</strong></div>
-        <div className="cifra"><span className="cifra-etq">Gastado</span><strong className="cifra-val">{dinero(totalMes)}</strong></div>
+        <div className="cifra"><span className="cifra-etq">Gastado</span><strong className="cifra-val sale">{dinero(totalMes)}</strong></div>
       </div>
       {orden.map((c: Compra) => {
         const s = supers.find((x) => x.id === c.super_id);
@@ -37,9 +37,9 @@ export function PantallaHistorial() {
           <Tarjeta key={c.id} titulo={`${s?.nombre ?? 'Súper'} · ${fechaLarga(c.fecha)}`}
             accion={<button className="btn-icono" aria-label="Borrar compra" onClick={async () => { if (await confirmar('¿Borrar esta compra del historial? (No borra el gasto ni los precios)')) await eliminar(TC.compras, c.id); }}>{Icono.borrar}</button>}>
             <div className="grilla-cifras compacta">
-              <div className="cifra"><span className="cifra-etq">Ticket</span><strong className="cifra-val">{dinero(Number(c.total))}</strong></div>
+              <div className="cifra"><span className="cifra-etq">Ticket</span><strong className="cifra-val sale">{dinero(Number(c.total))}</strong></div>
               <div className="cifra"><span className="cifra-etq">Estimado</span><strong className="cifra-val">{dinero(Number(c.estimado))}</strong>
-                <span className={`cifra-nota ${dif > 0 ? 'texto-critico' : 'texto-bien'}`}>{dif > 0 ? '+' : ''}{dinero(dif)}</span></div>
+                <span className={`cifra-nota ${dif > 0 ? 'm-sale' : 'm-entra'}`}>{dif > 0 ? '+' : '−'}{dinero(Math.abs(dif))}</span></div>
             </div>
             {c.reparto && (
               <p className={c.reparto.debe > 0 ? 'texto-aviso' : 'nota'} style={{ marginTop: 8 }}>
@@ -56,7 +56,7 @@ export function PantallaHistorial() {
                 return (
                   <li key={l.item_id} className="lista-item">
                     <span className="crece"><strong>{l.nombre}{l.para && l.para !== 'yo' ? ` · ${ps.nombre(l.para)}` : ''}</strong><small className="nota">{l.cantidad} × {l.real != null ? dinero(l.real) : 'sin precio anotado'} · {l.estimado > 0 ? `estimado ${dinero(l.estimado)}` : 'primera vez'}</small></span>
-                    {d != null && Math.abs(d) >= 1 && <span className={`num ${d > 0 ? 'texto-critico' : 'texto-bien'}`}>{d > 0 ? '+' : ''}{dinero(d)}</span>}
+                    {d != null && Math.abs(d) >= 1 && <span className={`num ${d > 0 ? 'm-sale' : 'm-entra'}`}>{d > 0 ? '+' : '−'}{dinero(Math.abs(d))}</span>}
                   </li>
                 );
               })}

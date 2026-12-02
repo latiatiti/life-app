@@ -175,7 +175,7 @@ function Cerrar({ carrito, onCambio, onListo }: { carrito: Carrito; onCambio: (c
       <Tarjeta titulo="3. ¿Quién pagó?">
         <ElegirPersona valor={pago} onCambio={setPago} etiqueta="Quién pagó" sinCompartido />
         {deudas(t.partes, pago).map((d) => (
-          <p key={d.quien} className={d.aMi ? 'texto-bien' : 'texto-aviso'}>{d.aMi ? `${ps.nombre(d.quien)} te debe ${dinero(d.monto)}` : `Le debés a ${ps.nombre(d.quien)} ${dinero(d.monto)}`}</p>
+          <p key={d.quien} className={d.aMi ? 'm-entra' : 'm-sale'}>{d.aMi ? `${ps.nombre(d.quien)} te debe ${dinero(d.monto)}` : `Le debés a ${ps.nombre(d.quien)} ${dinero(d.monto)}`}</p>
         ))}
         {pago === 'yo' && activas.length > 0 && (
           <Campo etiqueta="Pagado con" ayuda="Se anota el gasto en Economía">
@@ -255,7 +255,7 @@ export function PantallaEscanear() {
   return (
     <div className="pila">
       <div className="com-tablero">
-        <div className="cifra"><span className="cifra-etq">Gastado</span><strong className="cifra-val">{dinero(t.total)}</strong>
+        <div className="cifra"><span className="cifra-etq">Gastado</span><strong className="cifra-val sale">{dinero(t.total)}</strong>
           {t.sinPrecio > 0 && <span className="cifra-nota">{t.sinPrecio} sin precio</span>}</div>
         <div className="cifra"><span className="cifra-etq">En el carro</span><strong className="cifra-val">{unidades}</strong>
           <span className="cifra-nota">{c.lineas.length} productos</span></div>

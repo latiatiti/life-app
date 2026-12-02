@@ -172,7 +172,7 @@ function Ficha({ v }: { v: Viaje }) {
         <div className="grilla-cifras compacta">
           <Cifra etiqueta="Te sale" valor={`${c.incompleto ? '~' : ''}${dinero(c.teSale)}`} nota={c.usd ? `+ ${dinero(c.usd, 'USD')}` : c.incompleto ? 'faltan datos' : undefined} />
           <Cifra etiqueta="Pagaste" valor={dinero(c.pagado)} />
-          <Cifra etiqueta="Debés a los del viaje" valor={dinero(c.debes)} tono={c.debes > 0 ? 'mal' : 'bien'} nota={c.teDeben ? `te deben ${dinero(c.teDeben)}` : 'según Amigos'} />
+          <Cifra etiqueta="Debés a los del viaje" valor={dinero(c.debes)} tono={c.debes > 0 ? 'sale' : 'bien'} nota={c.teDeben ? `te deben ${dinero(c.teDeben)}` : 'según Amigos'} />
         </div>
       </Tarjeta>
 
@@ -202,8 +202,8 @@ function Ficha({ v }: { v: Viaje }) {
                 {deudas.map((a) => (
                   <Fila key={a.persona} icono="punto" titulo={a.persona}
                     detalle={Math.abs(a.saldo) < 1 ? 'a mano' : a.saldo < 0 ? `le debés · ${a.detalle}` : `te debe · ${a.detalle}`}
-                    dato={Math.abs(a.saldo) < 1 ? '—' : dinero(Math.abs(a.saldo))}
-                    tono={a.saldo <= -1 ? 'atencion' : a.saldo >= 1 ? 'ingreso' : undefined}
+                    dato={Math.abs(a.saldo) < 1 ? '—' : `${a.saldo < 0 ? '−' : '+'}${dinero(Math.abs(a.saldo))}`}
+                    tono={a.saldo <= -1 ? 'sale' : a.saldo >= 1 ? 'entra' : undefined}
                     accion={a.saldo <= -1 ? <button type="button" className="btn chico" onClick={() => setPago({ persona: a.persona, debe: -a.saldo })}>Le pagué</button> : undefined} />
                 ))}
               </Lista>

@@ -18,6 +18,7 @@ Lo mantiene Sapires (diseño); Lupita mide las pantallas antes y después. Cada 
 | `ModoActividad` + `BarraActividad` | `ui/Actividad.tsx` | Pantalla en vivo a pantalla completa, botón grande abajo, se minimiza a la barra | Entreno, compras, Ponerse al día, chequeos |
 | `Tarjeta`, `Cifra`, `Estado`, `Vacio`, `Campo`, `Pestanas`, `Modal` | `ui/ui.tsx` | Bloques básicos | Toda la app |
 | `Medidor`, `Pct`, `nivelDe`, `useSalto` | `ui/nivel.tsx` | Escala de rendimiento ⚠▼●✓◆★ | Plata, Comida, Entreno, Día |
+| `Monto`, `claseMonto`, `montoTexto` | `ui/Monto.tsx` | Plata con sentido (2026-12-02, pedido de ella): **entra** verde hoja con "+", **sale** rojo con "−", neutro sin color; `Cifra` con `tono="entra"\|"sale"` (▲▼) y `Fila` con `tono="entra"\|"sale"`. Todo monto nuevo que suma o resta usa esto | Plata, Pagos, Amigos, Viaje, Compras, agenda del Inicio |
 | `Semana` | `ui/Semana.tsx` | Tira de días | Inicio, Día |
 | `confirmar`, `AvisoDeshacer` | `ui/Deshacer.tsx` | Confirmar y DESHACER | Toda la app |
 | `Lista`, `Fila`, `IcoFila` + `.fl-cab` | `ui/Fila.tsx` | Fila de toda lista (dirección A "Columnas", elegida 2026-11-27): ícono con color de categoría, título, detalle, dato en columna fija (tono `ingreso` verde, `atencion`, `urgente`), flecha o acción | Plata → Movimientos (sigue: Pagos, Stock, Rutina…) |

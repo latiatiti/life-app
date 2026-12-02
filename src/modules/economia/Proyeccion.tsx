@@ -3,6 +3,7 @@ import { dinero, fechaCorta, fechaLarga, hoy } from '../../core/format';
 import { ir } from '../../core/router';
 import { Cifra, Pestanas, Tarjeta, Vacio } from '../../ui/ui';
 import { Bienvenida } from './Resumen';
+import { claseMonto } from '../../ui/Monto';
 import {
   proyectar, useCuentas, useIngresos, useMovimientos, usePagos,
   type DiaProyeccion, type Proyeccion,
@@ -90,7 +91,7 @@ function DetalleDia({ d, adeudado, esHoy }: { d: DiaProyeccion; adeudado: number
             <li key={i} className={e.tipo}>
               <span className="eco-ev-signo">{e.tipo === 'cobro' ? '+' : '−'}</span>
               <span className="crece">{e.nombre}{e.dudoso && <small className="eco-chip">puede quedar debiendo</small>}{e.atrasado && <small className="eco-chip aviso">sin registrar</small>}</span>
-              <span className="num">{dinero(e.monto)}</span>
+              <span className={claseMonto(1, e.tipo === 'cobro' ? 'entra' : 'sale')}>{dinero(e.monto)}</span>
             </li>
           ))}
         </ul>
@@ -132,7 +133,7 @@ export function PantallaProyeccion() {
 
       <div className="grilla-cifras">
         <Cifra etiqueta="Hoy tenés" valor={dinero(p.inicial)} nota="En cuentas, sin inversiones" />
-        <Cifra etiqueta="Te deben" valor={dinero(p.adeudado)} nota={p.adeudado > 0 ? 'Cuenta en la proyección' : 'Nada pendiente'} />
+        <Cifra etiqueta="Te deben" valor={dinero(p.adeudado)} tono={p.adeudado > 0 ? 'entra' : undefined} nota={p.adeudado > 0 ? 'Cuenta en la proyección' : 'Nada pendiente'} />
         <Cifra etiqueta={`En ${horizonte} días`} valor={dinero(fin.conTodo)} tono={fin.conTodo >= 0 ? 'bien' : 'mal'}
           nota={fin.seguro !== fin.conTodo ? `${dinero(fin.seguro)} si no pagan` : undefined} />
         <Cifra etiqueta="Día más justo" valor={dinero(minimo.conTodo)} tono={minimo.conTodo >= 0 ? undefined : 'mal'}

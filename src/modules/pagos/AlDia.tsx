@@ -74,8 +74,8 @@ export function PonerseAlDia({ estado }: { estado: AlDia }) {
       pie={actual ? null : <button className="btn btn-confirmar grande-boton crece" onClick={salir}>{icoConfirmar} Terminar</button>}
     >
       <div className="grilla-cifras actividad-cifras">
-        <Cifra etiqueta="A pagar" valor={dinero(aPagar)} />
-        <Cifra etiqueta="Pagado" valor={dinero(pagado)} />
+        <Cifra etiqueta="A pagar" valor={dinero(aPagar)} tono="sale" />
+        <Cifra etiqueta="Pagado" valor={dinero(pagado)} tono="sale" />
         <Cifra etiqueta="Falta" valor={dinero(falta)} tono={falta > 0 ? 'mal' : 'bien'} />
       </div>
 

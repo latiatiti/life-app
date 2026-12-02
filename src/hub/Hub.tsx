@@ -12,6 +12,7 @@ import { UsoEquipo } from './Uso';
 import { Amigos } from './Amigos';
 import { TarjetasChequeo } from '../modules/dia/Chequeo';
 import { Estado, Modal } from '../ui/ui';
+import { claseMonto } from '../ui/Monto';
 
 const DIAS_AGENDA = 14;
 
@@ -76,7 +77,7 @@ function Dia({ dia, items, atrasados, nombreModulo }: {
             <a key={i.id} href={i.ruta ?? '#/'} className="dia-item">
               {i.fecha < hoy() && !i.hecho ? <Estado nivel="critico" texto="Atrasado" /> : <span className="chip">{nombreModulo.get(i.modulo)}</span>}
               <span className="crece">{i.titulo}</span>
-              {i.monto != null && <strong className="num">{dinero(i.monto, i.moneda)}</strong>}
+              {i.monto != null && <strong className={claseMonto(1, i.modulo === 'pagos' ? 'sale' : i.modulo === 'economia' ? 'entra' : 'neutro')}>{dinero(i.monto, i.moneda)}</strong>}
             </a>
           ))
         )}

@@ -7,6 +7,7 @@ import { Icono, Modal, Vacio } from '../../ui/ui';
 import { FormMovimiento } from './FormMovimiento';
 import { SelectorMes } from './Resumen';
 import { T, useCategorias, useCuentas, useMovimientos, usePagos, type Movimiento, type TipoMovimiento } from './modelo';
+import { claseMonto, montoTexto } from '../../ui/Monto';
 
 export function PantallaMovimientos() {
   const [mes, setMes] = useState(mesActual());
@@ -73,7 +74,7 @@ export function PantallaMovimientos() {
           const neto = ms.reduce((t, m) => t + (m.tipo === 'ingreso' ? 1 : m.tipo === 'gasto' ? -1 : 0) * Number(m.monto), 0);
           return (
             <section key={dia}>
-              <div className="fl-cab"><span>{fechaCorta(dia)}</span>{neto !== 0 && <b className={neto > 0 ? 'texto-bien' : ''}>{neto > 0 ? '+' : '−'}{dinero(Math.abs(neto))}</b>}</div>
+              <div className="fl-cab"><span>{fechaCorta(dia)}</span>{neto !== 0 && <b className={claseMonto(neto)}>{montoTexto(neto)}</b>}</div>
               <Lista>
                 {ms.map((m) => {
                   const cuenta = cuentaDe.get(m.cuenta_id);
@@ -85,7 +86,7 @@ export function PantallaMovimientos() {
                     : `${cat?.nombre ?? 'Sin categoría'} · ${cuenta?.nombre ?? '?'}${m.pago_id ? ` · pago: ${pagoDe.get(m.pago_id)?.nombre ?? 'recurrente'}` : ''}`;
                   return (
                     <Fila key={m.id} icono={m.tipo} color={cat?.color} titulo={titulo} detalle={sub}
-                      dato={`${signo}${dinero(Number(m.monto), cuenta?.moneda)}`} tono={m.tipo === 'ingreso' ? 'ingreso' : undefined}
+                      dato={`${signo}${dinero(Number(m.monto), cuenta?.moneda)}`} tono={m.tipo === 'ingreso' ? 'entra' : m.tipo === 'gasto' ? 'sale' : undefined}
                       onClick={() => setEditando(m)} />
                   );
                 })}
