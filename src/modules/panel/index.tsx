@@ -50,7 +50,7 @@ function useSenalesPanel(): Senal[] {
   });
   // Agentes: propuestas que esperan su Sí / No / Cambiar y tareas que esperan su OK final.
   const props = propuestas.filter((p) => p.estado === 'pendiente');
-  const esperan = trabajos.filter((t) => trabajoAbierto(t) && t.estado === 'espera_ok');
+  const esperan = trabajos.filter((t) => trabajoAbierto(t) && t.estado === 'espera_ok' && !t.veredicto);
   if (props.length || esperan.length) senales.push({
     id: 'panel-agentes', modulo: 'panel', nivel: 'info',
     titulo: props.length && esperan.length ? `Tus agentes esperan tu OK en ${props.length + esperan.length} cosas`
@@ -58,6 +58,15 @@ function useSenalesPanel(): Senal[] {
       : esperan.length === 1 ? `"${esperan[0].titulo}" espera tu OK` : `${esperan.length} tareas de agentes esperan tu OK`,
     detalle: props[0]?.texto.split('\n')[0].slice(0, 80) ?? esperan[0]?.titulo,
     ruta: '#/panel/agentes', accion: { texto: 'Ver', ruta: '#/panel/agentes' },
+  });
+  // Tester (2026-12-02): te trae lo que ya probó, digerido, para que lo cierres con un toque.
+  const probadas = trabajos.filter((t) => t.estado === 'espera_ok' && t.veredicto);
+  const listas = probadas.filter((t) => t.veredicto === 'aprobada').length;
+  if (probadas.length) senales.push({
+    id: 'panel-tester', modulo: 'panel', nivel: 'info',
+    titulo: listas ? `✓ El Tester confirmó ${listas === 1 ? '1 tarea hecha' : `${listas} tareas hechas`}` : `El Tester revisó ${probadas.length === 1 ? '1 tarea' : `${probadas.length} tareas`}`,
+    detalle: `${probadas.length - listas ? `${probadas.length - listas} no están hechas · ` : ''}Confirmalas con un toque`,
+    ruta: '#/', accion: { texto: 'Confirmar', ruta: '#/' },
   });
   return senales;
 }
