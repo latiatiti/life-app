@@ -7,9 +7,10 @@ import { TA, useComidas, useExtras, useMetas, type Extra } from '../modules/alim
 import { abrirChequeo } from '../modules/dia/chequeo';
 import { useDias } from '../modules/dia/modelo';
 import { TD } from '../modules/dia/modelo';
-import { T as TE, saldoCuenta, useCuentas, useMovimientos, type Movimiento } from '../modules/economia/modelo';
+import { useCuentas, useMovimientos } from '../modules/economia/modelo';
 import { conNovedad, estaQuieta, diasQuieta, useTarjetas, type Tarjeta } from '../modules/tablero/modelo';
 import { usePropuestas } from '../modules/panel/agentes';
+import { faltaCargar, guardarCuadre, plataEnVivo, useCuadres } from '../modules/economia/plataVivo';
 
 /* =====================================================================================
  * Nubecitas de Tu equipo (2026-11-28, etapa 1 de diseno/agentes-nubecitas-boceto.html).
@@ -79,6 +80,7 @@ export function useNubes(abrirAgente: (id: string) => void, abrirComida: () => v
   const { filas: movs } = useMovimientos();
   const { filas: tarjetas } = useTarjetas();
   const { filas: propuestas } = usePropuestas();
+  const { filas: cuadresGuardados } = useCuadres();
 
   if (h >= 23 || h < 8) return [];
   const nubes: Nube[] = [];
@@ -97,32 +99,33 @@ export function useNubes(abrirAgente: (id: string) => void, abrirComida: () => v
   // Cada CADA_CUADRE días pide una sola cosa: pegar cuánto hay en cada lado (o "Igual que en LIFE").
   const cuadres = leer<Record<string, string>>(CUADRES, {});
   const activas = cuentas.filter((c) => !c.archivada);
-  const ultimo = Object.values(cuadres).filter((x) => /^\d{4}-/.test(x)).sort().pop();
+  // El último cuadre: el guardado en eco_cuadres o el "Sí, igual" de antes (este aparato).
+  const ultimo = [...Object.values(cuadres), ...cuadresGuardados.map((q) => q.fecha)].filter((x) => /^\d{4}-/.test(x)).sort().pop();
   const tocaPlata = activas.length > 0 && h >= 10 && (!ultimo || diasEntre(ultimo, f) >= CADA_CUADRE) && !callada(`plata-${ultimo ?? 'nunca'}`);
   if (tocaPlata) {
     const marcar = () => { const c = leer<Record<string, string>>(CUADRES, {}); for (const x of activas) c[x.id] = f; escribirStorage(CUADRES, JSON.stringify(c)); };
-    const lista = activas.slice(0, 4).map((c) => `${c.nombre} ${dinero(saldoCuenta(c, movs), c.moneda)}`).join(' · ');
+    const vivos = activas.map((c) => plataEnVivo(c, movs, cuadresGuardados));
+    const lista = vivos.slice(0, 4).map((v) => `${v.cuenta.nombre} ${dinero(v.deberia, v.cuenta.moneda)}`).join(' · ');
+    const faltan = faltaCargar(tarjetas, f);
     agregar({ clave: `plata-${ultimo ?? 'nunca'}`, agente: 'timon', tipo: 'Plata · cada tanto', peso: 2,
-      texto: `Hace ${ultimo ? `${diasEntre(ultimo, f)} días` : 'rato'} que no miramos la plata. En LIFE: ${lista}. ¿Sigue así?`,
+      texto: `Hace ${ultimo ? `${diasEntre(ultimo, f)} días` : 'rato'} que no miramos la plata. Debería haber: ${lista}.${faltan.length ? ` Falta cargar: ${faltan.map((t) => t.titulo.replace(/^cargar\s+/i, '')).join(', ')}.` : ''} ¿Coincide?`,
       botones: [
-        { texto: 'Sí, igual', principal: true, listo: 'Listo, te vuelvo a preguntar en una semana', hacer: marcar },
+        { texto: 'Sí, coincide', principal: true, listo: 'Listo, te vuelvo a preguntar en una semana', hacer: async () => { for (const v of vivos) await guardarCuadre(v.cuenta.id, v.deberia); marcar(); } },
         { texto: 'Pegar lo real', pieza: { tipo: 'texto', pregunta: 'Pegá cuánto hay en cada lado', ejemplo: activas.slice(0, 2).map((c) => `${c.nombre} 120000`).join(', '),
           aplicar: async (t) => {
             const cambios = leerSaldos(t, activas.map((c) => c.nombre));
-            let hechos = 0;
-            for (const c of activas) {
-              const real = cambios.get(c.nombre);
-              if (real == null) continue;
-              const dif = Math.round((real - saldoCuenta(c, movs)) * 100) / 100;
-              if (dif) {
-                await crear<Movimiento>(TE.movimientos, { fecha: f, tipo: dif > 0 ? 'ingreso' : 'gasto', monto: Math.abs(dif), cuenta_id: c.id,
-                  cuenta_destino_id: null, monto_destino: null, categoria_id: null, descripcion: 'Ajuste para cuadrar con lo real (Timón)', pago_id: null });
-                hechos++;
-              }
-            }
             if (!cambios.size) return 'No reconocí ninguna cuenta. Escribí el nombre y el monto';
+            // Guarda lo real como cuadre (no esconde la diferencia en un ajuste): Plata muestra qué falta.
+            const difs: string[] = [];
+            for (const v of vivos) {
+              const real = cambios.get(v.cuenta.nombre);
+              if (real == null) continue;
+              await guardarCuadre(v.cuenta.id, real);
+              const d = Math.round((real - v.libro) * 100) / 100;
+              if (d) difs.push(`${v.cuenta.nombre} ${d > 0 ? '+' : '−'}${dinero(Math.abs(d), v.cuenta.moneda)}`);
+            }
             marcar();
-            return hechos ? `Cuadré ${hechos} ${hechos === 1 ? 'cuenta' : 'cuentas'} ✓` : 'Estaba todo igual ✓';
+            return difs.length ? `Guardado. Diferencia con LIFE: ${difs.join(' · ')}. Mirala en Plata` : 'Coincide todo ✓';
           } } },
         { texto: 'Otro día', listo: 'Te pregunto en 2 días', hacer: () => callar(`plata-${ultimo ?? 'nunca'}`, 48) },
       ] });

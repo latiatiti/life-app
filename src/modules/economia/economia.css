@@ -57,3 +57,22 @@
 
 @keyframes eco-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .eco-fuente { animation: none; } }
+
+/* Plata en vivo (2026-12-02): cuánto debería haber en cada caja. */
+.vivo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.vivo-caja { background: var(--surface-2); border-radius: var(--radio); padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.vivo-top { display: flex; align-items: baseline; gap: 10px; }
+.vivo-top .crece { display: flex; flex-direction: column; }
+.vivo-monto { font-family: var(--letra-titulo); font-size: 1.45rem; font-weight: 700; color: var(--ink); }
+.vivo-linea { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .9rem; }
+.vivo-linea b { color: var(--ink); font-weight: 600; }
+.vivo-mas { color: var(--bien-texto); }
+.vivo-menos { color: var(--urgente-texto); }
+.vivo-dif { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; align-items: flex-start; }
+.vivo-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.vivo-botones .btn { min-height: 44px; }
+.vivo-movs { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: .88rem; }
+.vivo-movs li { display: flex; gap: 8px; align-items: baseline; }
+.vivo-movs .crece { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.vivo-falta { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--warning); border-radius: var(--radio); color: var(--atencion-texto);
+  display: flex; flex-direction: column; gap: 8px; }

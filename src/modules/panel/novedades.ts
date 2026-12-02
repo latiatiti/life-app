@@ -18,6 +18,15 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-12-02', area: 'Plata', titulo: 'Plata en vivo: cuánto debería haber', nube: true,
+    que: [
+      'En Plata, "¿Cuánto debería haber?" muestra cada caja: lo real del último cuadre, lo que entró y salió después y lo que debería haber ahora.',
+      'Si no coincide con lo cargado, te dice de cuánto es la diferencia y te muestra lo cargado después, antes de ofrecer "Ajustar la diferencia".',
+      'Avisa lo que falta cargar (tarjetas "Cargar…" del Tablero, como el súper) porque hasta entonces da de más.',
+      'Timón usa la misma cuenta, y "Pegar lo real" ahora guarda el cuadre en vez de esconder la diferencia. Claude lo consulta con plata_en_vivo.',
+    ],
+  },
+  {
     fecha: '2026-12-01', area: 'Plata', titulo: 'Amigos conectados', nube: true,
     que: [
       'En Amigos, "+ Amigo" conecta tu libreta con la de alguien que tiene LIFE, buscándolo por su usuario. Él acepta y elige cómo te tiene anotado.',
