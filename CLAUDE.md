@@ -183,6 +183,10 @@ Después: salud, hábitos, tareas programadas, auto, calendario con carga rápid
 - `src/modules/viaje/` (`#/viaje`, sección propia): un viaje = fila de `via_viajes` (SQL `supabase/viaje.sql`, en `TABLAS`): destino, ida/vuelta, `amigos` (nombres como en Amigos), `gastos` jsonb (tipo, tu parte, pagado, a quién, ARS/USD, aprox; sin monto = "a completar"), `datos` (vuelos, escala) y `completar` (lo que falta saber, se tilda). Las deudas NO se copian: salen de `eco_compartidos` por nombre (`deudasDelViaje`); "Le pagué" anota en Amigos. Señales (debés y faltan ≤ 14 días; datos para completar), agenda (ida/vuelta). Los datos de cada viaje viven en la nube, nunca en el código.
 - `veModulo`: un módulo que no está entre las áreas de la configuración inicial (`AREAS_ELEGIBLES` en `core/auth.tsx`) no depende de esa elección.
 
+## Sodería → Plata, automático (2026-12-02)
+- Función `soderia` (sin JWT; pg_cron cada hora con el secreto de Vault `soderia_disparo`, o la dueña desde la app con "Actualizar"): llama directo al conector MCP de la sodería (`personal`) con una clave de SOLO LECTURA (Secrets `SODERIA_MCP_URL`, `SODERIA_MCP_CLAVE`, `SODERIA_PERSONA`, `SODERIA_LIFE_USER`) y pisa `sod_cuenta` (saldo = deuda del reparto, cierres impagos, último cierre, movimientos) y el ingreso "reparto" (`adeudado`, `monto`, `proximo_cobro`). La sodería manda. SQL `supabase/soderia.sql` (aplicado 2026-10-29) + `supabase/soderia-auto.sql`.
+- App (`economia/soderia.ts`): en Ingresos el reparto vinculado muestra semana Cobrada/Sin cobrar y deuda aparte de la caja (sin Cobré/Me pagó a mano); pagos de la sodería desde `pagos_desde` (primera copia) que no estén en `eco_movimientos` ("Sodería: pago del …") se ofrecen para sumar a una cuenta; señales "La sodería te pagó" y copia caída.
+
 ## Reglas
 - Antes de dar algo por terminado: `npm run build` sin errores.
 - Trabajar en entregas chicas y cerradas (pedido de la usuaria, para no quedar a medias si se cortan los créditos).

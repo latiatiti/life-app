@@ -18,6 +18,14 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-12-02', area: 'Plata', titulo: 'El reparto se copia solo de la sodería', nube: true,
+    que: [
+      'Cada hora LIFE le pregunta a la sodería (solo lectura, sin Claude) tu sueldo, si la semana está cobrada y cuánto te deben.',
+      'En Plata → Ingresos, el Reparto de soda muestra la semana (Cobrada o Sin cobrar) y la deuda del reparto, aparte de la caja. "Ver cuenta" la abre semana por semana.',
+      'Cuando la sodería anota que te pagó, aparece "La sodería te pagó $X": elegís si entró a Mercado Pago o al efectivo y se suma, con DESHACER.',
+    ],
+  },
+  {
     fecha: '2026-12-02', area: 'Base', titulo: 'El Tester: nada pasa a Hecho sin probarlo', nube: true,
     que: [
       'Agente nuevo en Tu equipo. Cuando un agente dice "listo", el Tester lo prueba solo (que el dato esté cargado, que la vista previa se arme, que la nube esté aplicada) y te lo trae digerido como checklist: ✓ está hecha / ✗ no está / ? no sé, con el porqué. Vos la cerrás con un toque (Pasar a Hecho) o la devolvés al agente.',

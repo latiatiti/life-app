@@ -1,5 +1,5 @@
 import { confirmar } from '../../ui/Deshacer';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ir } from '../../core/router';
 import { crear, eliminar, modificar } from '../../core/db';
 import { dinero, fechaCorta, fechaLarga, hoy, parsearMonto, relativo, sumarDias } from '../../core/format';
@@ -7,8 +7,12 @@ import { Campo, Cifra, Estado, Icono, Modal, Vacio } from '../../ui/ui';
 import {
   cobrarAdeudado, cobrosEsperados, fijarAdeudado, FRECUENCIAS_COBRO, MONEDAS, quedoPendiente,
   registrarCobro, siguienteCobro, T, useCategorias, useCuentas, useIngresos,
-  type FrecuenciaCobro, type Ingreso, type Moneda,
+  type FrecuenciaCobro, type Ingreso, type Moneda, useMovimientos,
 } from './modelo';
+import {
+  actualizarAhora, copiaVieja, haceCuanto, ingresoDeReparto, pagosSinCargar, sumarPago, textoSemana, TIPOS_MOV,
+  ultimaSemana, useCuentaSoderia, type CuentaSoderia, type MovSoderia,
+} from './soderia';
 
 function FormIngreso({ inicial, onListo }: { inicial?: Ingreso; onListo: () => void }) {
   const { filas: cuentas } = useCuentas();
@@ -200,6 +204,100 @@ function FormAdeudado({ ingreso, onListo }: { ingreso: Ingreso; onListo: () => v
   );
 }
 
+/** Lo que dice la sodería: de dónde sale lo que te debe, semana por semana. */
+function DetalleSoderia({ cuenta }: { cuenta: CuentaSoderia }) {
+  const movs = cuenta.movimientos ?? [];
+  const suma = (t: string) => movs.filter((m) => m.tipo === t).reduce((s, m) => s + Math.abs(Number(m.monto) || 0), 0);
+  return (
+    <div className="pila">
+      <p className="nota">
+        Así figura {cuenta.persona} en Personal de la sodería. Se copió {haceCuanto(cuenta.actualizado)}
+        {cuenta.origen === 'auto' ? ' y se actualiza sola cada hora.' : '.'}
+      </p>
+      <div className="grilla-cifras">
+        <Cifra etiqueta="Te debe" valor={dinero(Number(cuenta.saldo))} tono={Number(cuenta.saldo) > 0 ? 'mal' : undefined}
+          nota={cuenta.cierres_impagos ? `${cuenta.cierres_impagos} semanas sin cobrar` : 'Al día'} />
+        <Cifra etiqueta="Trabajado" valor={dinero(suma('devengado') + suma('inicial'))} nota={suma('inicial') ? `Con ${dinero(suma('inicial'))} que ya te debían` : undefined} />
+        <Cifra etiqueta="Pusiste vos" valor={dinero(suma('compensacion'))} nota="Ej. la carga de la planta" />
+        <Cifra etiqueta="Te pagaron" valor={dinero(suma('pago'))} />
+      </div>
+      <ul className="lista">
+        {movs.map((m, i) => (
+          <li key={i} className="lista-item">
+            <div className="crece">
+              <strong>{TIPOS_MOV[m.tipo] ?? m.tipo}</strong>
+              <small className="nota">{fechaCorta(m.dia)} · {m.concepto.replace(/^(Pago|Ajuste) · /, '')}</small>
+            </div>
+            <span className="num">{m.monto < 0 ? '−' : '+'}{dinero(Math.abs(Number(m.monto) || 0))}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="nota">Si algo no coincide, se corrige en la sodería: la próxima copia lo trae.</p>
+    </div>
+  );
+}
+
+/** Un pago que la sodería anotó y todavía no está en tu plata: elegís a qué cuenta entró. */
+function PagoSinCargar({ pago, ingreso }: { pago: MovSoderia; ingreso: Ingreso }) {
+  const { filas: cuentas } = useCuentas();
+  const activas = cuentas.filter((c) => !c.archivada && c.moneda === 'ARS');
+  const deEfectivo = /efectivo/i.test(pago.concepto);
+  const sugerida = activas.find((c) => (deEfectivo ? /efectivo/i : /mercado|mp/i).test(c.nombre)) ?? activas[0];
+  const [cuenta, setCuenta] = useState(ingreso.cuenta_id ?? sugerida?.id ?? '');
+  const [listo, setListo] = useState(false);
+  useEffect(() => { if (sugerida && !cuenta) setCuenta(sugerida.id); }, [sugerida, cuenta]);
+  return (
+    <div className="eco-deuda hay sod-pago">
+      <span>La sodería te pagó <b className="num">{dinero(Math.abs(pago.monto))}</b> el {fechaCorta(pago.dia)}</span>
+      <div className="sod-pago-acciones">
+        <select value={cuenta} onChange={(e) => setCuenta(e.target.value)} aria-label="A qué cuenta entró">
+          {activas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+        </select>
+        <button className="btn btn-confirmar chico" disabled={!cuenta || listo} onClick={async () => {
+          setListo(true); await sumarPago(pago, cuenta, ingreso);
+        }}>Sumar a mi plata</button>
+      </div>
+    </div>
+  );
+}
+
+/** El ingreso del reparto cuando lo maneja la sodería: semana, cobro y deuda, sin botones a mano. */
+function BloqueSoderia({ cuenta, ingreso, onVer }: { cuenta: CuentaSoderia; ingreso: Ingreso; onVer: () => void }) {
+  const { filas: movs } = useMovimientos();
+  const [trayendo, setTrayendo] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const semana = ultimaSemana(cuenta);
+  const deuda = Math.max(0, Number(cuenta.saldo) || 0);
+  const pendientes = pagosSinCargar(cuenta, movs);
+  const vieja = copiaVieja(cuenta);
+  return (
+    <>
+      {semana && (
+        <div className="sod-semana">
+          <span>{textoSemana(semana)}</span>
+          <Estado nivel={semana.cobrada ? 'ok' : 'aviso'} texto={semana.cobrada ? 'Cobrada' : 'Sin cobrar'} />
+        </div>
+      )}
+      <div className={`eco-deuda ${deuda > 0 ? 'hay' : ''}`}>
+        <span>{deuda > 0
+          ? <>Deuda del reparto <b className="num">{dinero(deuda)}</b>{cuenta.cierres_impagos ? ` · ${cuenta.cierres_impagos} semanas sin cobrar` : ''}</>
+          : 'No te debe nada'}</span>
+        <button className="btn chico" onClick={onVer}>Ver cuenta</button>
+      </div>
+      {pendientes.map((p) => <PagoSinCargar key={`${p.dia}-${p.monto}`} pago={p} ingreso={ingreso} />)}
+      <div className="sod-pie">
+        {vieja || cuenta.error
+          ? <Estado nivel="aviso" texto={cuenta.error ? 'No se pudo copiar de la sodería' : `Sin copiar desde ${haceCuanto(cuenta.actualizado)}`} />
+          : <small className="nota">Según la sodería · {haceCuanto(cuenta.actualizado)} · no va a la caja</small>}
+        <button className="btn chico" disabled={trayendo} onClick={async () => {
+          setTrayendo(true); setAviso(await actualizarAhora()); setTrayendo(false);
+        }}>{trayendo ? 'Trayendo…' : 'Actualizar'}</button>
+      </div>
+      {aviso && <p className="nota">{aviso}</p>}
+    </>
+  );
+}
+
 /** Próximo sábado (o hoy si es sábado). */
 function proximoSabado(): string {
   const d = new Date();
@@ -222,6 +320,9 @@ export function PantallaIngresos() {
   const [cobrando, setCobrando] = useState<Ingreso | null>(null);
   const [saldando, setSaldando] = useState<Ingreso | null>(null);
   const [cargando, setCargando] = useState(false);
+  const [verSoderia, setVerSoderia] = useState(false);
+  const soderia = useCuentaSoderia().filas[0];
+  const deReparto = soderia ? ingresoDeReparto(ingresos) : undefined;
   const ars = ingresos.filter((i) => i.activo && i.moneda === 'ARS');
   const en30 = cobrosEsperados(ars, sumarDias(hoy(), 30));
   const total30 = en30.reduce((s, c) => s + (Number(c.ingreso.monto) || 0), 0);
@@ -272,6 +373,9 @@ export function PantallaIngresos() {
                     </div>
                     <span className="eco-fuente-monto num">{dinero(Number(i.monto), i.moneda)}</span>
                   </button>
+                  {i === deReparto && soderia ? (
+                    <BloqueSoderia cuenta={soderia} ingreso={i} onVer={() => setVerSoderia(true)} />
+                  ) : (<>
                   {(i.puede_adeudarse || deuda > 0) && (
                     <div className={`eco-deuda ${deuda > 0 ? 'hay' : ''}`}>
                       <span>{deuda > 0 ? <>Te debe <b className="num">{dinero(deuda, i.moneda)}</b></> : 'No te debe nada'}</span>
@@ -287,6 +391,7 @@ export function PantallaIngresos() {
                       }}>Quedó pendiente</button>
                     </div>
                   )}
+                  </>)}
                 </section>
               );
             })}
@@ -299,6 +404,9 @@ export function PantallaIngresos() {
       </Modal>
       <Modal titulo={cobrando ? `Cobro: ${cobrando.nombre}` : 'Cobro'} abierto={!!cobrando} onCerrar={() => setCobrando(null)}>
         {cobrando && <FormCobrar ingreso={cobrando} onListo={() => setCobrando(null)} />}
+      </Modal>
+      <Modal titulo="Tu cuenta en la sodería" abierto={verSoderia} onCerrar={() => setVerSoderia(false)}>
+        {soderia && <DetalleSoderia cuenta={soderia} />}
       </Modal>
       <Modal titulo={saldando ? `${saldando.nombre}: te pagó` : 'Te pagaron'} abierto={!!saldando} onCerrar={() => setSaldando(null)}>
         {saldando && <FormAdeudado ingreso={saldando} onListo={() => setSaldando(null)} />}
