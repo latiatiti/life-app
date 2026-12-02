@@ -89,7 +89,7 @@
   padding: 10px 6px; background: var(--capa-2); border: 1px solid var(--borde);
 }
 .ag-estacion + .ag-estacion::before { content: '▶'; position: absolute; left: -12px; top: 50%; transform: translateY(-50%); font-size: 9px; color: var(--texto-3); }
-.ag-e-ic { font: 700 1.05rem var(--letra-dato); }
+.ag-e-ic { font: 700 1.05rem var(--letra-num); }
 .ag-e-nom { font-weight: 600; font-size: 0.85rem; }
 .ag-e-quien { font: 500 0.7rem var(--letra-dato); color: var(--texto-3); }
 .ag-e-hecho { border-color: var(--acento-borde); }

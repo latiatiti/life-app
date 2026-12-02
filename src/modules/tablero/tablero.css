@@ -12,7 +12,7 @@
 .tb-celu .tb-cifra:nth-child(n+3) { display: none; }
 .tb-cifra { background: var(--capa-1); border: 1px solid var(--borde); border-radius: var(--radio); padding: 10px 12px; display: flex; flex-direction: column; }
 .tb-cifra small { font: 500 0.7rem var(--letra-dato); text-transform: var(--etiqueta-mayus); letter-spacing: var(--etiqueta-espacio); color: var(--texto-3); }
-.tb-cifra b { font: 600 1.6rem/1.15 var(--letra-dato); font-variant-numeric: tabular-nums; }
+.tb-cifra b { font: 600 1.6rem/1.15 var(--letra-num); font-variant-numeric: tabular-nums; }
 .tb-cifra span { font-size: 0.78rem; color: var(--texto-2); }
 .tb-cifra.dest { background: color-mix(in srgb, var(--acento) 9%, var(--capa-1)); border-color: var(--acento-borde); }
 .tb-cifra.dest b { color: var(--acento-texto); text-shadow: var(--brillo); }
@@ -73,7 +73,7 @@
 .tb-fantasma { position: fixed; z-index: 90; pointer-events: none; transform: rotate(2deg) scale(1.03); opacity: 0.95;
   box-shadow: var(--sombra-flota), 0 0 0 1px var(--acento); }
 .tb-hueco { height: 4px; background: var(--acento); box-shadow: var(--brillo); margin: -2px 0; }
-.tb-xp { position: fixed; z-index: 95; pointer-events: none; font: 700 1rem var(--letra-dato); color: var(--n-epico); text-shadow: 0 0 12px var(--n-epico);
+.tb-xp { position: fixed; z-index: 95; pointer-events: none; font: 700 1rem var(--letra-num); color: var(--n-epico); text-shadow: 0 0 12px var(--n-epico);
   animation: tb-sube 1.1s var(--curva) forwards; }
 @keyframes tb-sube { from { transform: translateY(0) scale(0.8); opacity: 0; } 20% { opacity: 1; transform: translateY(-8px) scale(1.15); } to { transform: translateY(-48px); opacity: 0; } }
 
@@ -83,7 +83,7 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; transition: background var(--dur); }
 .tb-tab:last-child { border-right: 0; }
 .tb-tab span { font: 600 0.68rem var(--letra-dato); text-transform: uppercase; letter-spacing: 0.05em; color: var(--texto-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tb-tab b { font: 600 0.95rem var(--letra-dato); }
+.tb-tab b { font: 600 0.95rem var(--letra-num); }
 .tb-tab[aria-selected='true'] { background: var(--acento-suave); box-shadow: inset 0 -3px 0 var(--acento); }
 .tb-tab[aria-selected='true'] span { color: var(--acento-texto); }
 .tb-tab.encima { background: color-mix(in srgb, var(--acento) 30%, transparent); }

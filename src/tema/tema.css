@@ -71,8 +71,9 @@
   --t-otro: oklch(74% 0.09 50);
 
   /* ---------- 5. Letras ---------- */
-  --letra: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --letra-titulo: 'Chakra Petch', 'IBM Plex Sans', system-ui, sans-serif;
+  /* "Consola" (elegida 2026-12-02, boceto diseno/tipografias-boceto.html): Space Grotesk + Inter + JetBrains Mono */
+  --letra: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --letra-titulo: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --tam-base: 16px;
   /* Etiquetas tipo tablero: chicas, en mayúscula y separadas. Para sacarlas, poné none. */
   --etiqueta-mayus: uppercase;
@@ -93,7 +94,8 @@
   --resorte: cubic-bezier(0.2, 1.35, 0.35, 1);
 
   /* ---------- 8. Modo juego ---------- */
-  --letra-dato: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace; /* números, fechas y etiquetas */
+  --letra-num: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; /* números y cifras (letra de máquina) */
+  --letra-dato: 'Inter', system-ui, sans-serif; /* fechas, etiquetas y detalles chicos (letra normal, más fácil de leer) */
   --brillo: 0 0 10px color-mix(in srgb, var(--acento) 55%, transparent);   /* resplandor de lo activo; none = sin brillo */
   --brillo-xp: 0 0 10px color-mix(in srgb, var(--xp) 60%, transparent);
   --linea-pantalla: rgba(0, 0, 0, 0.22); /* líneas de pantalla vieja (transparent = sin textura) */

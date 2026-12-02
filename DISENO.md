@@ -30,7 +30,7 @@ Si el color nuevo es claro (amarillo, celeste), poné `--sobre-acento: #000` par
 
 LIFE como el monitor de tu vida con pantalla de videojuego (HUD). Elegido entre 6 direcciones (lienzo: https://claude.ai/artifact/5WQMqyzMcvkpqjUVnKSeDu).
 - Colores: negro de pantalla, **verde menta** para lo que se toca y lo activo, **celeste** para la experiencia, ámbar para revisar, rojo para lo urgente.
-- Letras: Chakra Petch (títulos), IBM Plex Sans (texto), IBM Plex Mono (números, fechas y etiquetas).
+- Letras (2026-12-02, opción "Consola"): Space Grotesk (títulos, en mayúscula), Inter (texto, fechas y etiquetas: `--letra-dato`), JetBrains Mono solo para números y cifras (`--letra-num`).
 - Piezas de juego (al final de `styles.css`, bloque "Modo juego"): esquinas de mira en cada panel y títulos entre corchetes; línea de pulso en la tarjeta del día; nivel en hexágono y barra de experiencia por bloques; medidores por bloques; señales con barra de vida (rojo late, naranja avisa); pestaña y menú activos con brillo; botón principal con esquinas cortadas; líneas finas de pantalla vieja.
 - Para bajarle el tono: en `tema.css` sección 8, `--brillo: none`, `--mira: 0`, `--linea-pantalla: transparent`.
 - Inicio como tablero (boceto de ella): "LIFE" arriba y una tarjeta por área (`.vital`, estado en el borde: `es-ok`, `es-aviso`, `es-critico`, `es-xp`); compu 4 × 2, celu 2 × 4.

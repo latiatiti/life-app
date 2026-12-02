@@ -18,6 +18,14 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-12-02', area: 'Diseño', titulo: 'Letras nuevas: Consola',
+    que: [
+      'Títulos con Space Grotesk, en mayúscula como siempre.',
+      'Textos, fechas y detalles chicos con Inter: letra normal, más fácil de leer.',
+      'La letra de máquina (JetBrains Mono) quedó solo para los números y las cifras.',
+    ],
+  },
+  {
     fecha: '2026-12-02', area: 'Base', titulo: 'El Tester: nada pasa a Hecho sin probarlo', nube: true,
     que: [
       'Agente nuevo en Tu equipo. Cuando un agente dice "listo", el Tester lo prueba solo (que el dato esté cargado, que la vista previa se arme, que la nube esté aplicada) y te lo trae digerido como checklist: ✓ está hecha / ✗ no está / ? no sé, con el porqué. Vos la cerrás con un toque (Pasar a Hecho) o la devolvés al agente.',
