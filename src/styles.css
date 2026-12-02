@@ -28,6 +28,11 @@ small.nota { display: block; font-size: 0.82rem; color: var(--texto-3); }
 .texto-critico { color: var(--urgente-texto); }
 .texto-aviso { color: var(--atencion-texto); }
 .texto-bien { color: var(--bien-texto); }
+/* Montos con sentido (ui/Monto.tsx): entra verde con "+", sale rojo con "−", neutro sin color. */
+.monto { font-family: var(--letra-dato); font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: none; }
+.m-entra { color: var(--entra); font-weight: 700; }
+.m-sale { color: var(--sale); font-weight: 700; }
+.m-neutro { color: var(--texto); }
 .error { color: var(--urgente-texto); margin: 0; font-size: 0.9rem; }
 .cargando { padding: 40px; text-align: center; color: var(--texto-2); }
 .centro { text-align: center; }
@@ -162,6 +167,10 @@ small.nota { display: block; font-size: 0.82rem; color: var(--texto-3); }
 .compacta .cifra-val { font-size: 1.2rem; }
 .cifra-val.bien { color: var(--bien-texto); }
 .cifra-val.mal { color: var(--urgente-texto); }
+.cifra-val.entra { color: var(--entra); text-shadow: none; }
+.cifra-val.sale { color: var(--sale); text-shadow: none; }
+.cifra-val.entra::before { content: '▲ '; font-size: 0.6em; vertical-align: 0.25em; }
+.cifra-val.sale::before { content: '▼ '; font-size: 0.6em; vertical-align: 0.25em; }
 .cifra-nota { font-size: 0.78rem; color: var(--texto-3); }
 @media (max-width: 760px) {
   .grilla-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -1231,11 +1240,13 @@ button.midia-txt:focus-visible { outline: 2px solid var(--acento); outline-offse
 .ami-fila { display: grid; grid-template-columns: 34px minmax(0, 1fr) 88px; gap: 10px; align-items: center; min-height: 48px; width: 100%; padding: 4px 0; background: none; border: 0; border-left: 2px solid transparent; color: var(--texto); text-align: left; cursor: pointer; font: inherit; }
 .ami-fila:hover { background: var(--capa-2); }
 .ami-fila:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
-.ami-fila.debes { border-left-color: var(--atencion); padding-left: 8px; }
+.ami-fila.debes { border-left-color: var(--sale); padding-left: 8px; }
 .ami-nom { font-weight: 500; line-height: 1.2; min-width: 0; }
 .ami-sub { display: block; font: 0.7rem var(--letra-dato); color: var(--texto-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ami-num { font: 600 0.92rem var(--letra-dato); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-.ami-n-debes { color: var(--atencion-texto); }
+.ami-n-debes { color: var(--sale); }
+.ami-n-deben { color: var(--entra); }
+span.eco-fuente-monto { color: var(--entra); font-weight: 700; }
 .ami-nada, .ami-mano { margin: 2px 0 0; font: 0.74rem var(--letra-dato); color: var(--texto-3); }
 .ami-mano .pieza-volver { font-size: 0.74rem; text-decoration: underline; text-underline-offset: 2px; }
 .ami-vacio { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }

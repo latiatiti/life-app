@@ -4,8 +4,9 @@ import { ir, useRuta } from '../../core/router';
 import { useCambios } from '../../ui/Actividad';
 import { empezarAlDia, leerAlDia, pagosParaPonerseAlDia, PonerseAlDia } from './AlDia';
 import { crear, eliminar, modificar } from '../../core/db';
-import { desdeISO, dinero, fechaCorta, hoy, parsearMonto, relativo, sumarDias } from '../../core/format';
+import { desdeISO, fechaCorta, hoy, parsearMonto, relativo, sumarDias } from '../../core/format';
 import { Campo, Estado, Icono, Modal, Tarjeta, Vacio } from '../../ui/ui';
+import { Monto } from '../../ui/Monto';
 import {
   estadoPago, FRECUENCIAS, MONEDAS, registrarPago, saltearVencimiento, T,
   useCategorias, useCuentas, useMovimientos, usePagos,
@@ -164,7 +165,7 @@ function FilaPago({ p, onPagar, onEditar }: { p: Pago; onPagar: () => void; onEd
             {' · '}{FRECUENCIAS[p.frecuencia].nombre}
           </small>
         </div>
-        <span className="num">{p.monto ? dinero(Number(p.monto), p.moneda) : 'Monto variable'}</span>
+        {p.monto ? <Monto valor={Number(p.monto)} moneda={p.moneda} sentido="sale" /> : <span className="num">Monto variable</span>}
       </button>
       {p.activo && (
         <div className="fila-derecha">
@@ -248,7 +249,7 @@ export function PantallaPagos() {
                   <strong>{nombrePago.get(m.pago_id!) ?? m.descripcion}</strong>
                   <small className="nota">{fechaCorta(m.fecha)}</small>
                 </div>
-                <span className="num">{dinero(Number(m.monto))}</span>
+                <Monto valor={Number(m.monto)} sentido="sale" />
               </li>
             ))}
           </ul>

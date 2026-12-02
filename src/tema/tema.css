@@ -45,6 +45,10 @@
   --sobre-atencion: #2a1800;
   --urgente: #ff4d6d;
   --urgente-texto: #ff8098;
+  /* Plata que entra y que sale (pedido de ella 2026-12-02, pieza ui/Monto.tsx): si suma, verde; si resta, rojo.
+     El verde es "hoja", distinto del menta del acento, para que no se confunda con lo activo. */
+  --entra: #7dff8f;
+  --sale: #ff6b81;
   /* Cargado por otra persona (Amigos conectados, 2026-12-01): azul apagado, distinto del acento y de los estados. */
   --origen: oklch(78% 0.1 250);
 

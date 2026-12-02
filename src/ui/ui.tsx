@@ -51,7 +51,9 @@ export function Tarjeta({ titulo, accion, children, className = '' }: {
 }
 
 export function Cifra({ etiqueta, valor, nota, tono }: {
-  etiqueta: string; valor: ReactNode; nota?: ReactNode; tono?: 'bien' | 'mal';
+  etiqueta: string; valor: ReactNode; nota?: ReactNode;
+  /** bien/mal = estado; entra/sale = plata que suma (verde ▲) o resta (rojo ▼), ver ui/Monto.tsx. */
+  tono?: 'bien' | 'mal' | 'entra' | 'sale';
 }) {
   return (
     <div className="cifra">

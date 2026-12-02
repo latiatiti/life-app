@@ -16,7 +16,9 @@ button.fl-boton:focus-visible { outline: 2px solid var(--acento); outline-offset
 .fl-t > span { font-family: var(--letra-dato); font-size: 0.7rem; color: var(--texto-3); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .fl-d { min-width: 72px; text-align: right; display: grid; line-height: 1.2; font-family: var(--letra-dato); font-size: 0.86rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--texto); }
 .fl-d small { font-size: 0.62rem; color: var(--texto-3); text-transform: uppercase; letter-spacing: 0.06em; }
-.fl-d.ingreso, .fl-d.bien { color: var(--bien-texto); }
+.fl-d.bien { color: var(--bien-texto); }
+.fl-d.ingreso, .fl-d.entra { color: var(--entra); font-weight: 700; }
+.fl-d.egreso, .fl-d.sale { color: var(--sale); font-weight: 700; }
 .fl-d.atencion { color: var(--atencion-texto); }
 .fl-d.urgente { color: var(--urgente-texto); }
 .fl-chev { color: var(--texto-3); }

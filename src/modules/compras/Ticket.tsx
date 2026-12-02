@@ -215,7 +215,7 @@ function Cuenta({ t, onCerrado }: { t: Ticket; onCerrado: () => void }) {
         <ElegirPersona valor={pago} onCambio={setPago} etiqueta="Quién pagó" sinCompartido />
       </Campo>
       {ds.map((d) => (
-        <p key={d.quien} className={d.aMi ? 'texto-bien' : 'texto-aviso'}>{d.aMi ? `${ps.nombre(d.quien)} te debe ${dinero(d.monto)}` : `Le debés a ${ps.nombre(d.quien)} ${dinero(d.monto)}`}</p>
+        <p key={d.quien} className={d.aMi ? 'm-entra' : 'm-sale'}>{d.aMi ? `${ps.nombre(d.quien)} te debe ${dinero(d.monto)}` : `Le debés a ${ps.nombre(d.quien)} ${dinero(d.monto)}`}</p>
       ))}
       {pago === 'yo' && activas.length > 0 && (
         <Campo etiqueta="Pagado con" ayuda="Se anota el gasto en Economía">

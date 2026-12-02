@@ -18,6 +18,14 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-12-02', area: 'Diseño', titulo: 'Verde si suma, rojo si resta',
+    que: [
+      'Toda la plata que entra (ingresos, cobros, lo que te deben) sale en verde con "+" o ▲; lo que sale (gastos, pagos, lo que debés, compras) en rojo con "−" o ▼.',
+      'El verde es otro, más "hoja", para no confundirse con el verde menta de los botones.',
+      'Se ve en Plata, Movimientos, Ingresos, Proyección, Pagos, Ponerse al día, Amigos, Viaje, Compras y la agenda del Inicio.',
+    ],
+  },
+  {
     fecha: '2026-12-01', area: 'Plata', titulo: 'Amigos conectados', nube: true,
     que: [
       'En Amigos, "+ Amigo" conecta tu libreta con la de alguien que tiene LIFE, buscándolo por su usuario. Él acepta y elige cómo te tiene anotado.',

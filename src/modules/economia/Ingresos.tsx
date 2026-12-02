@@ -249,9 +249,9 @@ export function PantallaIngresos() {
       ) : (
         <>
           <div className="grilla-cifras">
-            <Cifra etiqueta="Por semana" valor={dinero(porSemana)} nota="Promedio" />
-            <Cifra etiqueta="Próximos 30 días" valor={dinero(total30)} nota={`${en30.length} cobros`} />
-            <Cifra etiqueta="Te deben" valor={dinero(adeudado)} tono={adeudado > 0 ? 'mal' : undefined}
+            <Cifra etiqueta="Por semana" valor={dinero(porSemana)} nota="Promedio" tono="entra" />
+            <Cifra etiqueta="Próximos 30 días" valor={dinero(total30)} nota={`${en30.length} cobros`} tono="entra" />
+            <Cifra etiqueta="Te deben" valor={dinero(adeudado)} tono={adeudado > 0 ? 'entra' : undefined}
               nota={adeudado > 0 ? 'Pendiente, cuenta en la proyección' : 'Al día'} />
           </div>
           <button className="btn ancho" onClick={() => ir('economia/proyeccion')}>Ver la línea de tiempo de tu plata {Icono.flechaDer}</button>

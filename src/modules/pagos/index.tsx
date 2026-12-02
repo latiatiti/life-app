@@ -8,6 +8,7 @@ import {
 } from '../economia/modelo';
 import { alDiaEnCurso } from './AlDia';
 import { FormPagar, PantallaPagos } from './Pagos';
+import { Monto } from '../../ui/Monto';
 
 /** Agenda compartida: cada pago activo publica sus vencimientos de los próximos 60 días. */
 function useAgendaPagos(): ItemAgenda[] {
@@ -105,7 +106,7 @@ function ResumenPagos() {
                 <small className="nota">{fechaCorta(p.proximo_vencimiento)} · {relativo(p.proximo_vencimiento)}</small>
               </div>
               {est === 'vencido' && <Estado nivel="critico" texto="Vencido" />}
-              <span className="num">{p.monto ? dinero(Number(p.monto), p.moneda) : '—'}</span>
+              {p.monto ? <Monto valor={Number(p.monto)} moneda={p.moneda} sentido="sale" /> : <span className="num">—</span>}
               <button className="btn chico" onClick={() => setPagando(p)}>Pagar</button>
             </li>
           );

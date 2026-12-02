@@ -60,9 +60,9 @@ export function PantallaResumen() {
         <Cifra etiqueta="Disponible en pesos" valor={dinero(disponible(cuentas, movs, 'ARS'))}
           nota="Sin tarjetas ni inversiones" />
         {saldos.USD !== undefined && <Cifra etiqueta="Total en dólares" valor={dinero(saldos.USD, 'USD')} />}
-        <Cifra etiqueta="Ingresos del mes" valor={dinero(ingresos)} />
-        <Cifra etiqueta="Gastos del mes" valor={dinero(gastos)} />
-        <Cifra etiqueta="Balance del mes" valor={dinero(balance)} tono={balance >= 0 ? 'bien' : 'mal'} />
+        <Cifra etiqueta="Ingresos del mes" valor={dinero(ingresos)} tono="entra" />
+        <Cifra etiqueta="Gastos del mes" valor={dinero(gastos)} tono="sale" />
+        <Cifra etiqueta="Balance del mes" valor={dinero(balance)} tono={balance >= 0 ? 'entra' : 'sale'} />
       </div>
 
       <Tarjeta titulo="Gastos por categoría (ARS)"
@@ -138,8 +138,8 @@ export function ResumenHub() {
   return (
     <div className="grilla-cifras compacta">
       <Cifra etiqueta="Disponible" valor={dinero(disponible(cuentas, movs, 'ARS'))} />
-      <Cifra etiqueta="Gastos del mes" valor={dinero(gastos)} />
-      <Cifra etiqueta="Balance del mes" valor={dinero(ingresos - gastos)} tono={ingresos - gastos >= 0 ? 'bien' : 'mal'} />
+      <Cifra etiqueta="Gastos del mes" valor={dinero(gastos)} tono="sale" />
+      <Cifra etiqueta="Balance del mes" valor={dinero(ingresos - gastos)} tono={ingresos - gastos >= 0 ? 'entra' : 'sale'} />
       {saldos.USD !== undefined && <Cifra etiqueta="Dólares" valor={dinero(saldos.USD, 'USD')} />}
     </div>
   );

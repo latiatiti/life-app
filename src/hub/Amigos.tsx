@@ -98,7 +98,7 @@ function Llega({ f }: { f: Compartido }) {
       <span className="ami-de">↙ cargado por {f.persona} · {fechaCorta(f.fecha)}</span>
       <div className="ami-llega-fila">
         <span>{f.descripcion || 'Sin detalle'}{Number(f.total) !== Math.abs(Number(f.monto)) && <span className="ami-sub">total {dinero(Number(f.total))}</span>}</span>
-        <span className={`ami-num ${debes ? 'ami-n-debes' : ''}`}>{debes ? '−' : '+'}{dinero(Math.abs(Number(f.monto)))}</span>
+        <span className={`ami-num ${debes ? 'ami-n-debes' : 'ami-n-deben'}`}>{debes ? '−' : '+'}{dinero(Math.abs(Number(f.monto)))}</span>
       </div>
       {modo === '' && (
         <div className="pieza-ops">
@@ -137,7 +137,7 @@ function Respuesta({ f }: { f: Compartido }) {
       <span className="ami-de">{f.persona} {rechazo ? 'lo rechazó' : 'lo corrigió'}{f.nota ? `: "${f.nota}"` : ''}</span>
       <div className="ami-llega-fila">
         <span>{f.descripcion || 'Sin detalle'} <span className="ami-sub">{fechaCorta(f.fecha)}{rechazo ? ' · ya no suma' : ''}</span></span>
-        <span className={`ami-num ${rechazo ? 'ami-tachado' : Number(f.monto) < 0 ? 'ami-n-debes' : ''}`}>{dinero(Math.abs(Number(f.monto)))}</span>
+        <span className={`ami-num ${rechazo ? 'ami-tachado' : Number(f.monto) < 0 ? 'ami-n-debes' : 'ami-n-deben'}`}>{dinero(Math.abs(Number(f.monto)))}</span>
       </div>
       <div className="pieza-ops"><button type="button" className="btn chico" onClick={() => void entendido(f)}>Entendido</button></div>
     </div>
@@ -233,7 +233,7 @@ function Cuenta({ amigo, vinculo, onCerrar }: { amigo: Amigo; vinculo?: Vinculo;
             <span className="ami-desc">{fila.descripcion || SENTIDOS[fila.monto >= 0 ? 'me_debe' : 'le_debo']}
               {fila.origen && <span className="ami-de"> · cargó {fila.persona}{fila.estado === 'nuevo' ? ', para revisar' : ''}</span>}
               {fila.nota && <span className="ami-sub">{fila.nota}</span>}</span>
-            <span className={`ami-num ${!cuenta(fila) ? 'ami-tachado' : fila.monto < 0 ? 'ami-n-debes' : ''}`}>{fila.monto >= 0 ? '+' : '−'}{dinero(Math.abs(fila.monto))}</span>
+            <span className={`ami-num ${!cuenta(fila) ? 'ami-tachado' : fila.monto < 0 ? 'ami-n-debes' : 'ami-n-deben'}`}>{fila.monto >= 0 ? '+' : '−'}{dinero(Math.abs(fila.monto))}</span>
             <span className="ami-num ami-corrido">{dinero(saldo)}</span>
           </li>
         ))}
@@ -249,7 +249,7 @@ function Fila({ a, onAbrir, conectado, revisar }: { a: Amigo; onAbrir: () => voi
     <button type="button" className={`ami-fila ${debes ? 'debes' : ''}`} onClick={onAbrir}>
       <Avatar nombre={a.persona} />
       <span className="ami-nom">{a.persona}<span className="ami-sub">{revisar ? `${revisar} para revisar · ` : conectado ? 'conectado · ' : ''}{a.cosas > 1 ? `${a.cosas} cosas · ` : ''}{a.detalle ? a.detalle : ''}{a.ultima ? ` · ${fechaCorta(a.ultima)}` : ''}</span></span>
-      <span className={`ami-num ${debes ? 'ami-n-debes' : ''}`}>{dinero(Math.abs(a.saldo))}</span>
+      <span className={`ami-num ${debes ? 'ami-n-debes' : a.saldo >= 1 ? 'ami-n-deben' : ''}`}>{debes ? '−' : a.saldo >= 1 ? '+' : ''}{dinero(Math.abs(a.saldo))}</span>
     </button>
   );
 }
@@ -307,12 +307,12 @@ export function Amigos({ className = '' }: { className?: string }) {
         <>
           {deben.length > 0 && (
             <div className="ami-grupo">
-              <div className="ami-grupo-cab"><span>Te deben</span><b>{dinero(suma(deben))}</b></div>
+              <div className="ami-grupo-cab"><span>Te deben</span><b className="ami-n-deben">+{dinero(suma(deben))}</b></div>
               {deben.map(fila)}
             </div>
           )}
           <div className="ami-grupo">
-            <div className="ami-grupo-cab"><span>Vos debés</span><b>{dinero(-suma(debes))}</b></div>
+            <div className="ami-grupo-cab"><span>Vos debés</span><b className="ami-n-debes">−{dinero(-suma(debes))}</b></div>
             {debes.map(fila)}
             {!debes.length && <p className="ami-nada">No le debés a nadie.</p>}
           </div>
