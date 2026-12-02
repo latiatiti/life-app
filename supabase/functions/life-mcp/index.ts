@@ -27,6 +27,7 @@ const DESCRIPCION: Record<string, string> = {
   eco_cuentas: 'Cuentas de plata (efectivo, Mercado Pago, banco, Cocos).',
   eco_categorias: 'Categorías de ingresos y gastos, con presupuesto opcional.',
   eco_movimientos: 'Gastos, ingresos y transferencias. Monto siempre positivo; tipo dice el sentido.',
+  eco_cuadres: 'Cuadres con lo real: cuenta_id, fecha (lo real incluye todo hasta ese día), real. Para cuadrar, crear una fila acá; para ver cuánto debería haber, plata_en_vivo.',
   eco_ingresos: 'Ingresos esperados que se repiten (sueldos, cobros) y su próximo cobro.',
   pag_pagos: 'Pagos recurrentes (alquiler, internet, gimnasio) y su próximo vencimiento.',
   ent_sesiones: 'Entrenamientos hechos (fecha, duración, sensación).',
@@ -227,6 +228,12 @@ const HERRAMIENTAS = [
       additionalProperties: false,
     },
     annotations: { readOnlyHint: false, destructiveHint: false },
+  },
+  {
+    name: 'plata_en_vivo',
+    description: 'Cuánta plata DEBERÍA haber ahora en cada caja (Mercado Pago, efectivo…): último cuadre real + lo que entró − lo que salió después, y la diferencia con lo cargado en LIFE. También trae lo que falta cargar (tarjetas "Cargar…" del Tablero). Respuesta chica, sin leer todos los movimientos. Para cuadrar con lo real, crear una fila en eco_cuadres {cuenta_id, fecha, real}.',
+    inputSchema: { type: 'object', properties: { detalle: { type: 'boolean', description: 'Sumar los movimientos después del último cuadre (por defecto no).' } }, additionalProperties: false },
+    annotations: { readOnlyHint: true },
   },
   {
     name: 'tablero_ver',
@@ -439,6 +446,53 @@ function novedadNueva(lista: unknown, texto: string): Json[] {
 async function whatsappConectado(db: SupabaseClient, q: Quien): Promise<boolean> {
   const { data } = await db.from('avi_whatsapp').select('activo').eq('user_id', q.userId).maybeSingle();
   return !!(data as Json | null)?.activo;
+}
+
+/* ---------- Plata en vivo (misma regla que src/modules/economia/plataVivo.ts) ---------- */
+
+const ES_AJUSTE = /^ajuste/i;
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+async function plataEnVivo(db: SupabaseClient, q: Quien, args: Json) {
+  const cuentas = (await filas(db, 'eco_cuentas', q.userId)).filter((c) => !c.archivada);
+  // Todos los movimientos (de a 1000; filas() corta en MAX_FILAS y el saldo saldría mal).
+  const movs: Json[] = [];
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await db.from('eco_movimientos').select('fecha, tipo, monto, cuenta_id, cuenta_destino_id, monto_destino, descripcion')
+      .eq('user_id', q.userId).order('fecha', { ascending: false }).order('id').range(i, i + 999);
+    if (error) throw new ErrorUso(`eco_movimientos: ${error.message}`);
+    movs.push(...((data ?? []) as Json[]));
+    if ((data ?? []).length < 1000) break;
+  }
+  let cuadres: Json[] = [];
+  try { cuadres = await filas(db, 'eco_cuadres', q.userId); } catch { /* tabla sin aplicar: todo según lo cargado */ }
+  const efecto = (cid: unknown, m: Json) => {
+    let d = 0;
+    if (m.cuenta_id === cid) d += m.tipo === 'ingreso' ? Number(m.monto) : -Number(m.monto);
+    if (m.tipo === 'transferencia' && m.cuenta_destino_id === cid) d += Number(m.monto_destino ?? m.monto);
+    return d;
+  };
+  const cajas = cuentas.map((c) => {
+    const libro = r2(Number(c.saldo_inicial) + movs.reduce((s, m) => s + efecto(c.id, m), 0));
+    const ult = cuadres.filter((x) => x.cuenta_id === c.id)
+      .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.created_at).localeCompare(String(b.created_at))).pop();
+    if (!ult) return { caja: c.nombre, cuenta_id: c.id, deberia: libro, segun: 'lo cargado (todavía sin cuadre real)' };
+    const desde = movs.filter((m) => String(m.fecha) > String(ult.fecha) && !ES_AJUSTE.test(String(m.descripcion ?? '')) && efecto(c.id, m) !== 0);
+    let entro = 0, salio = 0;
+    for (const m of desde) { const d = efecto(c.id, m); if (d > 0) entro += d; else salio -= d; }
+    const deberia = r2(Number(ult.real) + entro - salio);
+    return {
+      caja: c.nombre, cuenta_id: c.id, deberia, real_al: { fecha: ult.fecha, monto: Number(ult.real) }, entro: r2(entro), salio: r2(salio),
+      en_life: libro, sin_explicar: r2(deberia - libro) || undefined,
+      despues: args.detalle ? desde.slice(0, 30).map((m) => ({ fecha: m.fecha, tipo: m.tipo, monto: Number(m.monto), descripcion: m.descripcion })) : undefined,
+    };
+  });
+  const ts = await filas(db, 'dia_tareas', q.userId);
+  const hoyM = hoyMendoza();
+  const falta = ts.filter((t) => !t.hecho && /\b(cargar|anotar)\b/.test(sinTildes(String(t.titulo ?? '')))
+    && ['compras', 'pagos', 'plata'].includes(sinTildes(String(t.categoria ?? ''))) && (!t.fecha || String(t.fecha) <= hoyM))
+    .map((t) => ({ id: t.id, titulo: t.titulo, fecha: t.fecha ?? undefined }));
+  return { hoy: hoyM, cajas, falta_cargar: falta, nota: 'sin_explicar + = a LIFE le falta un ingreso; − = le falta un gasto. Lo que falta cargar hace que "deberia" dé de más.' };
 }
 
 async function tableroVer(db: SupabaseClient, q: Quien, args: Json) {
@@ -973,6 +1027,7 @@ async function ejecutar(db: SupabaseClient, q: Quien, nombre: string, args: Json
   if (nombre === 'cargar_semana_tipo') return cargarSemanaTipo(db, q, args);
   if (nombre === 'cambiar_dia') return cambiarDia(db, q, args);
   if (nombre === 'anotar_tiempo') return anotarTiempo(db, q, args);
+  if (nombre === 'plata_en_vivo') return plataEnVivo(db, q, args);
   if (nombre === 'tablero_ver') return tableroVer(db, q, args);
   if (nombre === 'tablero_anotar') return tableroAnotar(db, q, args);
   if (nombre === 'tablero_mover') return tableroMover(db, q, args);
@@ -1138,13 +1193,14 @@ async function atender(db: SupabaseClient, q: Quien, m: Json): Promise<Json | nu
       return ok({
         protocolVersion: typeof params.protocolVersion === 'string' ? params.protocolVersion : '2025-06-18',
         capabilities: { tools: {} },
-        serverInfo: { name: 'LIFE', version: '1.7.0' },
+        serverInfo: { name: 'LIFE', version: '1.8.0' },
         instructions: 'LIFE es la app personal de la usuaria (economía, pagos, entreno, stock, comida, compras, día). ' +
           'Hablale en español rioplatense. Llamá primero a que_hay para ver tablas y columnas. ' +
           'Para su semana y su tiempo: ver_semana muestra cada día con sueño, fijo, cosas de todos los días y tiempo libre; ' +
           'cargar_semana_tipo guarda lo fijo que se repite; cambiar_dia cambia una fecha puntual sin tocar la semana; ' +
           'las cosas de todos los días (bañarse, platos…) van en dia_rutinas con crear; anotar_tiempo registra en qué usó un rato; ' +
           'cada cuánto va a comprar va en com_frecuencias. ' +
+          'Plata: plata_en_vivo dice cuánto debería haber en cada caja (MP, efectivo) y qué falta cargar; para cuadrar con lo real, crear en eco_cuadres. ' +
           'Pendientes, tareas e ideas van al Tablero: tablero_anotar ("dejá pendiente X con prioridad alta"), tablero_mover ("pasá X a hecho") y tablero_ver ("¿qué tengo pendiente?"). ' +
           'Si dice "mañana tengo que ir a la feria" o "recordame…", anotalo con recordar (hora de Mendoza) y le llega un WhatsApp a su número. ' +
           'WhatsApp: su propio número está conectado a LIFE. whatsapp_chats ("¿quién me escribió?"), whatsapp_leer ("¿qué me dijo Ulises?") y whatsapp_enviar ("mandale a Ulises que…"): antes de mandar mostrale a quién va y el texto exacto y esperá su sí. ' +

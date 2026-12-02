@@ -3,9 +3,10 @@ import { dinero, mesActual, moverMes, nombreMes } from '../../core/format';
 import { ir } from '../../core/router';
 import { Cifra, Icono, Medidor, Modal, Tarjeta, Vacio } from '../../ui/ui';
 import { FormMovimiento } from './FormMovimiento';
+import { TarjetaPlataEnVivo } from './PlataEnVivo';
 import {
-  crearDatosIniciales, disponible, gastoPorCategoria, saldoCuenta, saldosPorMoneda, totalesMes,
-  TIPOS_CUENTA, useCategorias, useCuentas, useMovimientos,
+  crearDatosIniciales, disponible, gastoPorCategoria, saldosPorMoneda, totalesMes,
+  useCategorias, useCuentas, useMovimientos,
 } from './modelo';
 
 export function SelectorMes({ mes, onCambio }: { mes: string; onCambio: (m: string) => void }) {
@@ -101,22 +102,7 @@ export function PantallaResumen() {
         )}
       </Tarjeta>
 
-      <Tarjeta titulo="Cuentas" accion={<button className="btn-link" onClick={() => ir('economia/cuentas')}>Administrar</button>}>
-        <ul className="lista">
-          {cuentas.filter((c) => !c.archivada).map((c) => {
-            const s = saldoCuenta(c, movs);
-            return (
-              <li key={c.id} className="lista-item">
-                <div className="crece">
-                  <strong>{c.nombre}</strong>
-                  <small className="nota">{TIPOS_CUENTA[c.tipo]}</small>
-                </div>
-                <span className={`num ${s < 0 ? 'texto-critico' : ''}`}>{dinero(s, c.moneda)}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </Tarjeta>
+      <TarjetaPlataEnVivo />
 
       <Modal titulo="Nuevo movimiento" abierto={nuevo} onCerrar={() => setNuevo(false)}>
         <FormMovimiento onListo={() => setNuevo(false)} />
