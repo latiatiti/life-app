@@ -1199,7 +1199,7 @@ button.midia-txt:focus-visible { outline: 2px solid var(--acento); outline-offse
 .pieza-preg a { color: var(--acento); }
 .pieza-fila { display: flex; gap: 6px; align-items: center; min-width: 0; }
 .pieza-pre { font: 0.8rem var(--letra-dato); color: var(--texto-3); }
-.pieza-campo { flex: 1; min-width: 0; min-height: 36px; background: var(--capa-1); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-chico); color: var(--texto); font: 0.95rem var(--letra-num); padding: 6px 9px; }
+.pieza-campo { flex: 1; min-width: 0; min-height: 36px; background: var(--capa-1); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-chico); color: var(--texto); font: 0.95rem var(--letra-dato); padding: 6px 9px; }
 .pieza-campo:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
 .pieza-ops { display: flex; flex-wrap: wrap; gap: 6px; }
 .pieza-error { font-size: 0.78rem; color: var(--urgente); }
