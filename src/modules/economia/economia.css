@@ -57,3 +57,12 @@
 
 @keyframes eco-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .eco-fuente { animation: none; } }
+
+/* Reparto copiado de la sodería */
+.sod-semana { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .9rem; }
+.sod-pago { flex-wrap: wrap; }
+.sod-pago-acciones { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sod-pago-acciones select { min-height: 44px; }
+.sod-pago-acciones .btn { min-height: 44px; }
+.sod-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sod-pie .btn { min-height: 44px; }

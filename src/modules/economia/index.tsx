@@ -1,5 +1,5 @@
 import './economia.css';
-import { dinero, hoy, mesActual, sumarDias } from '../../core/format';
+import { dinero, fechaCorta, hoy, mesActual, sumarDias } from '../../core/format';
 import type { ItemAgenda, Modulo, Senal, Vital } from '../../core/types';
 import { Icono } from '../../ui/ui';
 import { usePerfil } from '../../core/auth';
@@ -13,6 +13,7 @@ import {
   cobrosEsperados, disponible, FRECUENCIAS_COBRO, gastoPorCategoria, proyectar, totalesMes,
   useCategorias, useCuentas, useIngresos, useMovimientos, usePagos,
 } from './modelo';
+import { copiaVieja, haceCuanto, pagosSinCargar, useCuentaSoderia } from './soderia';
 
 /** Tarjeta Plata del tablero: lo disponible hoy en pesos. */
 function useVitalEconomia(): Vital {
@@ -53,9 +54,28 @@ function useSenalesEconomia(): Senal[] {
   const { filas: movs } = useMovimientos();
   const { filas: fuentes } = useIngresos();
   const { filas: pagos } = usePagos();
+  const { filas: soderia } = useCuentaSoderia();
   if (!cargado || cuentas.length === 0) return amigos;
   const mes = mesActual();
   const senales: Senal[] = [...amigos];
+
+  const sod = soderia[0];
+  for (const pago of pagosSinCargar(sod, movs)) {
+    senales.push({
+      id: `sod-pago-${pago.dia}-${Math.abs(pago.monto)}`, modulo: 'economia', nivel: 'aviso',
+      titulo: `La sodería te pagó ${dinero(Math.abs(pago.monto))}`,
+      detalle: `Anotado el ${fechaCorta(pago.dia)}. Elegí si entró a Mercado Pago o al efectivo.`,
+      ruta: '#/economia/ingresos', accion: { texto: 'Sumar', ruta: '#/economia/ingresos' },
+    });
+  }
+  if (sod?.origen === 'auto' && (sod.error || copiaVieja(sod))) {
+    senales.push({
+      id: 'sod-copia', modulo: 'economia', nivel: 'info',
+      titulo: 'No se pudo copiar el reparto de la sodería',
+      detalle: `Lo último que trajo es de ${haceCuanto(sod.actualizado)}.`,
+      ruta: '#/economia/ingresos',
+    });
+  }
 
   const deben = fuentes.filter((i) => Number(i.adeudado) > 0);
   if (deben.length) {
