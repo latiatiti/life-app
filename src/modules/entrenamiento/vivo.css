@@ -100,6 +100,26 @@
 .ev-lista button { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--capa-1); border: 1px solid var(--borde); border-radius: var(--radio-chico); padding: 8px 10px; min-height: 52px; text-align: left; color: var(--texto); cursor: pointer; font: inherit; }
 .ev-lista button.act { border-color: var(--acento); }
 .ev-lista button.listo { opacity: 0.55; }
+/* Rutina de hoy: cada ejercicio se despliega sin cortar el entreno */
+.ev-icono-txt { width: auto; padding: 0 10px; grid-auto-flow: column; gap: 6px; }
+.ev-icono-txt small { font: 600 0.72rem var(--letra-dato); letter-spacing: 0.06em; text-transform: uppercase; }
+.ev-rut-resumen { margin: 0 0 8px; font-size: 0.8rem; }
+.ev-rutina { display: grid; gap: 4px; }
+.ev-rut { background: var(--capa-1); border: 1px solid var(--borde); border-radius: var(--radio-chico); }
+.ev-rut.act { border-color: var(--acento); }
+.ev-rut.listo:not(.abierta) { opacity: 0.55; }
+.ev-rut-fila { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 10px; background: none; border: 0; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+.ev-rut-num { width: 22px; flex: none; text-align: center; color: var(--texto-3); }
+.ev-rut.act .ev-rut-num, .ev-rut.listo .ev-rut-num { color: var(--acento); }
+.ev-rut-nombre { display: block; font-weight: 600; }
+.ev-rut-plan { display: block; font-size: 0.78rem; }
+.ev-rut-estado { flex: none; min-width: 40px; text-align: right; font-size: 0.82rem; }
+.ev-rut-estado.ahora { color: var(--acento); font-weight: 700; }
+.ev-rut-flecha { flex: none; color: var(--texto-3); }
+.ev-rut-det { display: grid; gap: 8px; padding: 0 10px 12px; border-top: 1px solid var(--borde); padding-top: 10px; }
+.ev-rut-cifras { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.ev-rut-cifras div { background: var(--capa-2); border-radius: var(--radio-chico); padding: 6px 4px; text-align: center; }
+.ev-rut-cifras b { display: block; font: 700 0.95rem var(--letra-dato); font-variant-numeric: tabular-nums; }
 .ev-tabla { display: grid; grid-template-columns: auto 1fr 1fr; gap: 4px 12px; font: 0.85rem var(--letra-dato); }
 
 /* Pantallas bajitas (iPhone SE): se achica lo grande para que siga entrando sin scroll. */

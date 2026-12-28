@@ -164,6 +164,8 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
   const [st, setSt] = useState<EnCurso | null>(leerEnCurso);
   const [guardada, setGuardada] = useState<Sesion | null>(null);
   const [hoja, setHoja] = useState<Hoja>(null);
+  /** Ejercicio desplegado en la hoja de la rutina (null = el que estás haciendo, -1 = ninguno). */
+  const [abierto, setAbierto] = useState<number | null>(null);
   const [peso, setPeso] = useState<number | null>(0);
   const [reps, setReps] = useState(0);
   const [rpe, setRpe] = useState<number>(8);
@@ -268,7 +270,7 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
 
   const cabecera = (titulo: ReactNode) => (
     <header className="ev-cab actividad-ancho">
-      <button type="button" className="ev-icono" aria-label="Ejercicios de hoy" onClick={() => setHoja('lista')}>☰</button>
+      <button type="button" className="ev-icono ev-icono-txt" aria-label="Ver la rutina completa de hoy" onClick={() => setHoja('lista')}>☰<small>Rutina</small></button>
       <div className="crece"><span className="ev-etq">{etqDia}</span><strong>{titulo}</strong></div>
       <button type="button" className="ev-icono" aria-label="Más opciones" onClick={() => setHoja('mas')}>⋯</button>
     </header>
@@ -323,21 +325,59 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
   /* ----- Hojas que suben (lo que no es de cada serie) ----- */
   const hojas = (
     <>
-      <Modal titulo={`Día ${plan.id} · ${plan.nombre}`} abierto={hoja === 'lista'} onCerrar={() => setHoja(null)}>
-        <div className="ev-lista">
+      <Modal titulo={`Rutina de hoy · Día ${plan.id} · ${plan.nombre}`} abierto={hoja === 'lista'} onCerrar={() => { setHoja(null); setAbierto(null); }}>
+        {/* Ver la rutina no toca el entreno: el cronómetro y el descanso siguen corriendo. Solo "Hacer este ahora" cambia de ejercicio. */}
+        <p className="ev-rut-resumen ev-dato">{nEfectivas}/{totalSeries} series · {reloj(seg)} de {duracion(estimado)}{restante > 0 ? ` · descanso ${mmss(restante)}` : ''}</p>
+        <div className="ev-rutina">
           {plan.ejercicios.map((x, i) => {
-            const n = efectivasDe(st.hechas, x.nombre).length;
+            const hs = efectivasDe(st.hechas, x.nombre);
+            const n = hs.length;
             const obj = objetivo(x);
-            const p = sugerir(x).peso;
+            const s = sugerir(x);
+            const esAct = i === st.ej && fase === 'entrenando';
+            const listo = n >= obj;
+            const abierta = (abierto ?? st.ej) === i;
+            const prevX = ultimaVez(series, x.nombre);
+            const rpeX = ev && ev.nivel !== 'bien' ? Math.min(x.rpe, ev.nivel === 'bajo' ? 7 : 8) : x.rpe;
             return (
-              <button key={`${x.nombre}-${i}`} type="button" className={`${i === st.ej && fase === 'entrenando' ? 'act' : ''} ${n >= obj ? 'listo' : ''}`}
-                onClick={() => { actualizar({ ...st, ej: i, fase: 'entrenando', descansoHasta: null }); setHoja(null); }}>
-                <span>{n >= obj ? '✓ ' : i === st.ej ? '▸ ' : ''}{x.nombre}</span>
-                <span className="ev-dato">{n}/{obj} · {p != null ? `${kg(p)} kg` : '?'}</span>
-              </button>
+              <div key={`${x.nombre}-${i}`} className={`ev-rut ${esAct ? 'act' : ''} ${listo ? 'listo' : ''} ${abierta ? 'abierta' : ''}`}>
+                <button type="button" className="ev-rut-fila" aria-expanded={abierta} onClick={() => setAbierto(abierta ? -1 : i)}>
+                  <span className="ev-rut-num ev-dato">{listo ? '✓' : i + 1}</span>
+                  <span className="crece">
+                    <span className="ev-rut-nombre">{x.nombre}</span>
+                    <span className="ev-dato ev-rut-plan">{obj} × {x.repsMin}–{x.repsMax} · {s.peso != null ? `${kg(s.peso)} kg` : 'peso libre'}</span>
+                  </span>
+                  <span className={`ev-rut-estado ev-dato ${esAct ? 'ahora' : ''}`}>{esAct ? 'Ahora' : `${n}/${obj}`}</span>
+                  <span className="ev-rut-flecha" aria-hidden="true">{abierta ? '▴' : '▾'}</span>
+                </button>
+                {abierta && (
+                  <div className="ev-rut-det">
+                    <div className="ev-rut-cifras">
+                      <div><span className="ev-etq">Series</span><b>{obj}{obj !== x.series ? ` (de ${x.series})` : ''}</b></div>
+                      <div><span className="ev-etq">Reps</span><b>{x.repsMin}–{x.repsMax}</b></div>
+                      <div><span className="ev-etq">Peso</span><b>{s.peso != null ? `${kg(s.peso)} kg` : 'libre'}</b></div>
+                      <div><span className="ev-etq">RPE</span><b>{rpeX}</b></div>
+                      <div><span className="ev-etq">Descanso</span><b>{mmss(x.descanso)}</b></div>
+                    </div>
+                    {n > 0 && <p className="nota" style={{ margin: 0 }}><b>Hoy:</b> {hs.map((h) => `${kg(h.peso)}×${h.reps}`).join(' · ')}</p>}
+                    {prevX.length > 0 && <p className="nota" style={{ margin: 0 }}><b>La vez pasada</b> ({fechaCorta(prevX[0].fecha)}): {prevX.map((h) => `${kg(Number(h.peso))}×${h.reps}`).join(' · ')}</p>}
+                    {s.motivo && <p className="nota" style={{ margin: 0 }}>{s.motivo}</p>}
+                    {x.nota && <p style={{ margin: 0 }}>💡 {x.nota}</p>}
+                    <ImagenEjercicio nombre={x.nombre} />
+                    {!esAct && !listo && fase !== 'chequeo' && (
+                      <button type="button" className="btn ancho" onClick={() => { actualizar({ ...st, ej: i, fase: 'entrenando', descansoHasta: null }); setHoja(null); setAbierto(null); }}>
+                        Hacer este ahora
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
+        <button type="button" className="btn btn-primario ancho" style={{ marginTop: 10 }} onClick={() => { setHoja(null); setAbierto(null); }}>
+          Volver al entreno
+        </button>
       </Modal>
 
       <Modal titulo="Cómo venís hoy" abierto={hoja === 'como'} onCerrar={() => setHoja(null)}>
@@ -433,6 +473,7 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
             <span className="ev-etq">Te toca</span>
             <h2>Día {plan.id} · {plan.nombre}</h2>
             <p><span className="ev-dato">{plan.ejercicios.length} ejercicios · {totalSeries} series · ~{duracion(estimado)}</span>{st.semana?.nota ? <><br />{st.semana.nota}</> : null}</p>
+            <button type="button" className="ev-enlace" onClick={() => setHoja('lista')}>☰ Ver la rutina completa</button>
           </div>
           <div className="ev-calent">
             <span className="ev-etq">Calentamiento sugerido</span>
@@ -449,6 +490,7 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
             Empezar entreno<small>arranca el cronómetro</small>
           </button>
         </div>
+        {hojas}
       </Capa>
     );
   }

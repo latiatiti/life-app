@@ -18,6 +18,14 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-12-28', area: 'Entreno', titulo: 'Ver la rutina completa mientras entrenás',
+    que: [
+      'Arriba a la izquierda del modo entrenando ahora dice "☰ Rutina": abre todos los ejercicios de hoy con series × reps, peso sugerido y cuántas series llevás de cada uno.',
+      'Tocar un ejercicio lo despliega: series, reps, peso, RPE, descanso, lo que hiciste hoy, la vez pasada, la nota y el mapa de músculos con las fotos.',
+      'Mirar no corta nada: el cronómetro y el descanso siguen. Para cambiar de ejercicio está el botón "Hacer este ahora". También se ve antes de empezar.',
+    ],
+  },
+  {
     fecha: '2026-12-02', area: 'Base', titulo: 'El Tester: nada pasa a Hecho sin probarlo', nube: true,
     que: [
       'Agente nuevo en Tu equipo. Cuando un agente dice "listo", el Tester lo prueba solo (que el dato esté cargado, que la vista previa se arme, que la nube esté aplicada) y te lo trae digerido como checklist: ✓ está hecha / ✗ no está / ? no sé, con el porqué. Vos la cerrás con un toque (Pasar a Hecho) o la devolvés al agente.',
