@@ -7,6 +7,7 @@ Código: `src/modules/entrenamiento/Entrenando.tsx` (pantalla), `vivo.ts` (cuent
 ## Cómo se entrena (el recorrido)
 
 1. **Llegar.** Una sola pantalla: qué día toca (con la semana del ciclo y su nota), el calentamiento sugerido (5 min de cardio + aproximación del primer ejercicio al 50 % × 10 y 75 % × 5) y tres preguntas de un toque (dormí, energía, dolor). Si no toca nada, empieza con el plan completo. "Empezar entreno" arranca el cronómetro.
+1b. **Calentamiento guiado** (2026-12-28, `calentamiento.ts`). Lo arranca "Empezar calentando" (o "Ya calenté" lo saltea). Un paso por vez: pulsaciones → movilidad → activación → 2 aproximaciones del primer ejercicio (50 % × 10, 75 % × 5, se anotan como calentamiento). Distinto según el primer ejercicio del día: empuje, tirón, cuádriceps o cadera. Los pasos con tiempo cuentan para atrás y pasan solos (vibra); los de reps se tildan. El tiempo del calentamiento no cuenta para el ritmo de las series (`calSeg`).
 2. **Serie.** Arriba el ejercicio grande y centrado, el cronómetro grande con el ritmo ("estimado 1 h 10 · vas a tiempo"), los tres números (peso, reps, RPE) con − y + ya puestos con el plan, el medidor de cómo venís y la vez pasada. Un botón grande abajo carga la serie y arranca el descanso.
 3. **Descanso.** Cuenta regresiva grande en un anillo, +30 s y "Ya estoy", la serie recién guardada con DESHACER, qué sigue (con el peso y las reps que va a proponer) y el medidor. Al terminar vibra y vuelve sola a la serie.
 4. **Cierre.** Medidor del día, series, duración y esfuerzo, cada ejercicio con su %, "¿Cómo fue todo?" (Liviano / Justo / Duro / Al límite = RPE de la sesión 5 / 7 / 8 / 10) y nota opcional. "Guardar en mi día" guarda y deja el entreno en Día.
@@ -38,3 +39,7 @@ Código: `src/modules/entrenamiento/Entrenando.tsx` (pantalla), `vivo.ts` (cuent
 ## Pendiente (propuestas, sin hacer)
 
 Analíticas que faltan medir, para Zonka y para que ella decida: peso corporal (hoy solo el número fijo del perfil), medidas mensuales, sueño de todos los días (hoy solo en el chequeo), agua desde el descanso ("+ vaso").
+
+## Modo cardio (2026-12-28, `Cardio.tsx` + `cardioEstado.ts`)
+- Preparar (máquina, minutos, intensidad Suave/Moderado/Fuerte con RPE y la prueba de hablar) → Andando (anillo hasta el objetivo, pausa, +5 min, vibra al llegar) → Cierre (minutos reales, cómo se sintió, km/kcal opcionales) → sesión `ent_sesiones` con `dia: 'otro'` y `deporte: 'Cardio · <máquina>'`. Estado en `life.entreno.cardio`, se minimiza a la barra.
+- Un día de la rutina puede traer `cardio: {tipo, min, intensidad}` (`DiaPlan.cardio`): se muestra al llegar y al guardar el entreno aparece "Empezar cardio".

@@ -13,7 +13,9 @@ import { ImagenEjercicio } from './Controles';
 import { guardarSesion, pesoSugerido, ultimaVez, useBiblioteca, useRutina, useSeries, type DiaPlan, type EjercicioPlan, type Sesion } from './modelo';
 import { ResumenEntreno } from './Resumen';
 import { SelectorEjercicio } from './Rutina';
-import { calentamiento, consejoRendimiento, duracion, minutosEstimados, rendimientoVivo, repsPrevistas, type HechaVivo } from './vivo';
+import { minutosCalentamiento, pasosCalentamiento, tituloCalentamiento } from './calentamiento';
+import { CARDIO_BASE, empezarCardio, textoCardio } from './cardioEstado';
+import { consejoRendimiento, duracion, minutosEstimados, rendimientoVivo, repsPrevistas, type HechaVivo } from './vivo';
 import { chequeosDe, dolorParaEntreno, suenoParaEntreno } from '../dia/chequeo';
 import { useDias } from '../dia/modelo';
 import './vivo.css';
@@ -21,7 +23,7 @@ import './vivo.css';
 /*
  * Modo entrenando en una sola vista (2026-10-29, boceto aprobado por ella:
  * https://claude.ai/artifact/19usSDfhDfmhLj5UEzr4Mo). Reglas de esta pantalla en docs/pilares-entreno.md.
- * Pasos: Llegar (chequeo + calentamiento) → Serie ↔ Descanso → Cierre → Guardado (queda en Día).
+ * Pasos: Llegar (chequeo) → Calentamiento guiado (calentamiento.ts) → Serie ↔ Descanso → Cierre → Guardado (queda en Día).
  * Todo entra en el celu sin scroll; lo que no es de cada serie va en hojas que suben (Modal).
  */
 
@@ -32,7 +34,11 @@ interface EnCurso {
   dia: string;
   /** Copia del día al empezar (la rutina puede cambiar mientras tanto, o se cambia un ejercicio solo por hoy). */
   plan?: DiaPlan;
-  fase?: 'chequeo' | 'entrenando' | 'cierre';
+  fase?: 'chequeo' | 'calentar' | 'entrenando' | 'cierre';
+  /** Calentamiento guiado: paso actual, cuándo arrancó su reloj (null = parado) y lo que le quedaba si se pausó. */
+  cal?: { i: number; desde: number | null; resta?: number | null };
+  /** Segundos que llevó el calentamiento (no cuentan para el ritmo de las series). */
+  calSeg?: number;
   prep?: Preparacion;
   inicio: number;
   ej: number;
@@ -63,7 +69,7 @@ export function empezarEntreno(plan: DiaPlan, semana: SemanaCiclo | null = null)
   guardar({ dia: plan.id, plan, semana, fase: 'chequeo', inicio: Date.now(), ej: 0, hechas: [], descansoHasta: null });
 }
 
-function useAhora(activo: boolean) {
+export function useAhora(activo: boolean) {
   const [ahora, setAhora] = useState(Date.now());
   useEffect(() => {
     if (!activo) return;
@@ -73,11 +79,11 @@ function useAhora(activo: boolean) {
   return ahora;
 }
 
-function vibrar() {
+export function vibrar() {
   try { navigator.vibrate?.([200, 100, 200]); } catch { /* iPhone no vibra desde la web */ }
 }
 
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
+export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
 const reloj = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : mmss(s));
 const kg = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
 
@@ -89,7 +95,7 @@ const efectivasDe = (hechas: Hecha[], nombre: string) => hechas.filter((h) => h.
 
 /* ---------- Piezas ---------- */
 
-function Seg<T extends number>({ valor, ops, onElegir, etiqueta }: { valor: T | null | undefined; ops: Array<[T, string]>; onElegir: (v: T) => void; etiqueta: string }) {
+export function Seg<T extends number>({ valor, ops, onElegir, etiqueta }: { valor: T | null | undefined; ops: Array<[T, string]>; onElegir: (v: T) => void; etiqueta: string }) {
   return (
     <div className="ev-seg" role="group" aria-label={etiqueta}>
       {ops.map(([v, t]) => <button key={v} type="button" className={valor === v ? 'on' : ''} onClick={() => onElegir(v)}>{t}</button>)}
@@ -98,7 +104,7 @@ function Seg<T extends number>({ valor, ops, onElegir, etiqueta }: { valor: T | 
 }
 
 /** Un número grande con − y + (peso, reps o RPE). Tocar el número deja escribirlo. */
-function Param({ etiqueta, valor, plan, distinto, onCambio, paso, min = 0, max, decimales }: {
+export function Param({ etiqueta, valor, plan, distinto, onCambio, paso, min = 0, max, decimales }: {
   etiqueta: string; valor: number | null; plan: string; distinto?: boolean; onCambio: (n: number) => void;
   paso: number; min?: number; max?: number; decimales?: boolean;
 }) {
@@ -145,12 +151,12 @@ function Tira({ plan, hechas, actual, objetivo, onClick }: { plan: DiaPlan; hech
   );
 }
 
-function Capa({ children, className = '' }: { children: ReactNode; className?: string }) {
+export function Capa({ children, className = '', etiqueta = 'Entrenando' }: { children: ReactNode; className?: string; etiqueta?: string }) {
   useEffect(() => {
     document.documentElement.classList.add('con-actividad');
     return () => document.documentElement.classList.remove('con-actividad');
   }, []);
-  return createPortal(<div className={`actividad ent-vivo ${className}`} role="dialog" aria-modal="true" aria-label="Entrenando">{children}</div>, document.body);
+  return createPortal(<div className={`actividad ent-vivo ${className}`} role="dialog" aria-modal="true" aria-label={etiqueta}>{children}</div>, document.body);
 }
 
 /* ---------- Pantalla ---------- */
@@ -163,6 +169,8 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
   const { dias, perfil } = useRutina();
   const [st, setSt] = useState<EnCurso | null>(leerEnCurso);
   const [guardada, setGuardada] = useState<Sesion | null>(null);
+  /** Día recién guardado (para ofrecer su cardio: después de guardar ya no hay entreno en curso). */
+  const [delDia, setDelDia] = useState<DiaPlan | null>(null);
   const [hoja, setHoja] = useState<Hoja>(null);
   /** Ejercicio desplegado en la hoja de la rutina (null = el que estás haciendo, -1 = ninguno). */
   const [abierto, setAbierto] = useState<number | null>(null);
@@ -236,6 +244,42 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restante]);
 
+  // Calentamiento guiado: los pasos con tiempo cuentan para atrás y pasan solos al siguiente.
+  const primerEj = plan?.ejercicios[0];
+  const pasosCal = fase === 'calentar' && plan ? pasosCalentamiento(plan, primerEj ? sugerir(primerEj).peso : null) : [];
+  const pasoCal = st?.cal ? pasosCal[st.cal.i] : undefined;
+  const restaCal = pasoCal?.seg && st?.cal
+    ? (st.cal.desde != null ? Math.max(0, Math.ceil(pasoCal.seg - (ahora - st.cal.desde) / 1000)) : st.cal.resta ?? pasoCal.seg)
+    : 0;
+  useEffect(() => {
+    if (fase === 'calentar' && pasoCal?.seg && st?.cal?.desde != null && restaCal === 0) {
+      vibrar();
+      moverCal(1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restaCal]);
+
+  /** Avanza (+1) o vuelve (−1) un paso del calentamiento. Las aproximaciones se anotan como series de calentamiento. */
+  function moverCal(d: 1 | -1) {
+    if (!st?.cal) return;
+    const i = st.cal.i;
+    const p = pasosCal[i];
+    let hechas = st.hechas;
+    if (d === 1 && p?.ejercicio && p.peso && p.reps) {
+      hechas = [...hechas, { ejercicio: p.ejercicio, numero: hechas.filter((h) => h.ejercicio === p.ejercicio).length + 1, peso: p.peso, reps: p.reps, rpe: null, tipo: 'calentamiento' }];
+    }
+    const prev = pasosCal[i - 1];
+    const ult = hechas[hechas.length - 1];
+    if (d === -1 && prev?.ejercicio && ult?.tipo === 'calentamiento' && ult.ejercicio === prev.ejercicio && ult.peso === prev.peso) hechas = hechas.slice(0, -1);
+    const j = Math.max(0, i + d);
+    if (j >= pasosCal.length) return terminarCal(hechas);
+    actualizar({ ...st, hechas, cal: { i: j, desde: pasosCal[j].seg ? Date.now() : null, resta: null } });
+  }
+  function terminarCal(hechas = st?.hechas ?? []) {
+    if (!st) return;
+    actualizar({ ...st, hechas, fase: 'entrenando', cal: undefined, calSeg: Math.round((Date.now() - st.inicio) / 1000) });
+  }
+
   function actualizar(n: EnCurso | null) {
     guardar(n);
     setSt(n);
@@ -248,9 +292,25 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
         <div className="ev-cuerpo actividad-ancho aparece-escalonado">
           <div className="ev-cab-final"><span className="ev-etq">Guardado en tu día · +50 XP</span><h2>✓ Entreno guardado</h2></div>
           <Medidor pct={rendFinal} texto={rendFinal != null ? consejoRendimiento(rendFinal) : undefined} vacio="Primera vez de estos ejercicios: desde el próximo te comparo." />
+          {delDia?.cardio && (
+            <div className="ev-sigue ev-sigue-cardio">
+              <span className="ev-etq">Ahora te toca cardio</span>
+              <div><span>{delDia.cardio.tipo} · {delDia.cardio.intensidad}</span><span className="ev-dato">{delDia.cardio.min} min</span></div>
+            </div>
+          )}
           <ResumenEntreno sesion={guardada} />
         </div>
-        <div className="ev-pie actividad-ancho"><button className="btn btn-primario ancho ev-principal" onClick={onSalir}>Listo</button></div>
+        <div className="ev-pie actividad-ancho ev-pie-pila">
+          {delDia?.cardio
+            ? <>
+              <button className="btn btn-primario ancho ev-principal" onClick={() => { empezarCardio(delDia.cardio, delDia.id); onSalir(); }}>▶ Empezar cardio<small>{textoCardio(delDia.cardio)}</small></button>
+              <button className="btn ancho" onClick={onSalir}>Hoy no, listo</button>
+            </>
+            : <>
+              <button className="btn btn-primario ancho ev-principal" onClick={onSalir}>Listo</button>
+              <button type="button" className="ev-enlace ev-saltar" onClick={() => { empezarCardio(CARDIO_BASE, delDia?.id); onSalir(); }}>+ Hacer cardio ahora</button>
+            </>}
+        </div>
       </Capa>
     );
   }
@@ -263,7 +323,7 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
   const efTodas = st.hechas.filter((h) => h.tipo !== 'calentamiento');
   // Lo que debería llevar: ~45 s por serie hecha más los descansos ya cumplidos (el de la última todavía corre).
   const esperadoSeg = efTodas.reduce((t, h, i) => t + 45 + (i < efTodas.length - 1 ? plan.ejercicios.find((x) => x.nombre === h.ejercicio)?.descanso ?? 90 : 0), 0);
-  const atraso = Math.round((seg - esperadoSeg) / 60);
+  const atraso = Math.round((seg - (st.calSeg ?? 0) - esperadoSeg) / 60);
   const ritmo = !nEfectivas ? 'vas a tiempo' : atraso > 2 ? `${atraso}' atrás` : atraso < -2 ? `${-atraso}' adelante` : 'vas a tiempo';
   const rend = rendDe(st.hechas);
   const etqDia = `Día ${plan.id}${st.semana ? ` · ${st.semana.nombre}` : ''}`;
@@ -318,6 +378,7 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
       st.hechas,
     );
     setRendFinal(rendDe(st.hechas));
+    setDelDia(plan);
     actualizar(null);
     setGuardada(s);
   }
@@ -475,10 +536,22 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
             <p><span className="ev-dato">{plan.ejercicios.length} ejercicios · {totalSeries} series · ~{duracion(estimado)}</span>{st.semana?.nota ? <><br />{st.semana.nota}</> : null}</p>
             <button type="button" className="ev-enlace" onClick={() => setHoja('lista')}>☰ Ver la rutina completa</button>
           </div>
-          <div className="ev-calent">
-            <span className="ev-etq">Calentamiento sugerido</span>
-            <ul>{calentamiento(primero, pesoPrimero).map((c) => <li key={c.texto + c.valor}>{c.texto}<span className="ev-dato">{c.valor}</span></li>)}</ul>
-          </div>
+          {(() => {
+            const ps = pasosCalentamiento(plan, pesoPrimero);
+            const bloques = [...new Set(ps.map((x) => x.bloque))];
+            return (
+              <div className="ev-calent">
+                <span className="ev-etq">Calentamiento guiado · {tituloCalentamiento(plan)} · ~{minutosCalentamiento(ps)} min</span>
+                <ul>
+                  {bloques.map((b) => {
+                    const xs = ps.filter((x) => x.bloque === b);
+                    return <li key={b}><span>{b}</span><span className="ev-dato">{b === 'Aproximación' && xs[0]?.peso ? xs.map((x) => `${kg(x.peso ?? 0)}×${x.reps}`).join(' · ') : `${xs.length} ${xs.length === 1 ? 'paso' : 'pasos'}`}</span></li>;
+                  })}
+                  {plan.cardio && <li><span>Al final, cardio</span><span className="ev-dato">{textoCardio(plan.cardio)}</span></li>}
+                </ul>
+              </div>
+            );
+          })()}
           <span className="ev-etq">¿Cómo llegás? Un toque cada una</span>
           <div className="ev-preg"><span className="ev-etq">Dormí</span><Seg etiqueta="Horas de sueño" valor={prep.sueno_h} onElegir={(v) => setPrep({ ...prep, sueno_h: v })} ops={[[5, '≤5'], [6, '6'], [7, '7'], [8, '8+']]} /></div>
           <div className="ev-preg"><span className="ev-etq">Energía</span><Seg etiqueta="Energía" valor={prep.energia} onElegir={(v) => setPrep({ ...prep, energia: v })} ops={[[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]} /></div>
@@ -486,8 +559,72 @@ export function Entrenando({ onSalir }: { onSalir: () => void }) {
           <p className="ev-lectura">{ev0 ? `${ev0.nivel === 'bien' ? 'Llegás bien' : ev0.nivel === 'medio' ? 'Día medio' : 'Día flojo'} (${ev0.puntaje}/100). ${ev0.consejo}` : 'Si no tocás nada, se empieza con el plan completo.'}</p>
         </div>
         <div className="ev-pie actividad-ancho">
-          <button className="btn btn-primario ancho ev-principal" onClick={() => actualizar({ ...st, prep, fase: 'entrenando', inicio: Date.now() })}>
-            Empezar entreno<small>arranca el cronómetro</small>
+          <button className="btn btn-primario ancho ev-principal" onClick={() => {
+            const ps = pasosCalentamiento(plan, pesoPrimero);
+            actualizar({ ...st, prep, fase: 'calentar', inicio: Date.now(), cal: { i: 0, desde: ps[0]?.seg ? Date.now() : null, resta: null } });
+          }}>
+            ▶ Empezar calentando<small>pasos guiados · arranca el cronómetro</small>
+          </button>
+          <button type="button" className="ev-enlace ev-saltar" onClick={() => actualizar({ ...st, prep, fase: 'entrenando', inicio: Date.now() })}>Ya calenté: ir a la primera serie</button>
+        </div>
+        {hojas}
+      </Capa>
+    );
+  }
+
+  /* ----- 1b. Calentamiento guiado: un paso por vez ----- */
+  if (fase === 'calentar' && st.cal && pasoCal) {
+    const i = st.cal.i;
+    const sig = pasosCal[i + 1];
+    const parado = !!pasoCal.seg && st.cal.desde == null;
+    const vuelta = 2 * Math.PI * 45;
+    const ultimo = i === pasosCal.length - 1;
+    const valorDe = (x: typeof pasoCal) => (x.seg ? mmss(x.seg) : x.peso ? `${kg(x.peso)} kg × ${x.reps}` : `${x.reps}${x.lado ? ' por lado' : ''}`);
+    return (
+      <Capa>
+        {cabecera(`Calentando · ${i + 1} de ${pasosCal.length}`)}
+        <div className="ev-tira ev-tira-cal" aria-hidden="true">
+          {pasosCal.map((_, k) => <span key={k} className="ev-tira-ej" style={{ flex: 1 }}><i className={k < i ? 'h' : k === i ? 'a' : ''} /></span>)}
+        </div>
+        <div className="ev-cuerpo actividad-ancho" key={i}>
+          <div className="ev-ejercicio entra-adelante">
+            <span className="ev-etq">{pasoCal.bloque} · {tituloCalentamiento(plan)}</span>
+            <h2>{pasoCal.nombre}</h2>
+            <span className="ev-serie cal">{pasoCal.como}</span>
+          </div>
+          {pasoCal.seg ? (
+            <div className={`ev-anillo ev-anillo-cal ${parado ? 'pausa' : ''}`}>
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="45" className="ev-anillo-fondo" />
+                <circle cx="50" cy="50" r="45" className="ev-anillo-arco" strokeDasharray={vuelta} strokeDashoffset={vuelta * (1 - restaCal / pasoCal.seg)} />
+              </svg>
+              <div className="ev-anillo-num"><span className="ev-etq">{parado ? 'En pausa' : 'Quedan'}</span><b>{mmss(restaCal)}</b><span className="ev-etq">pasa solo al siguiente</span></div>
+            </div>
+          ) : (
+            <div className="ev-crono ev-cal-reps">
+              <span className="ev-etq">{pasoCal.peso ? 'Serie de aproximación · no cuenta' : 'Repeticiones'}</span>
+              <b>{pasoCal.peso ? <>{kg(pasoCal.peso)}<small> kg × </small>{pasoCal.reps}</> : pasoCal.reps}</b>
+              <span className="ev-ritmo">{pasoCal.lado ? 'por lado' : pasoCal.peso ? 'liviano y rápido' : 'a ritmo suave, sin apurarte'}</span>
+            </div>
+          )}
+          <div className="ev-sigue">
+            <span className="ev-etq">{sig ? 'Sigue' : 'Después'}</span>
+            <div><span>{sig ? sig.nombre : `Serie 1 · ${plan.ejercicios[0]?.nombre ?? ''}`}</span><span className="ev-dato">{sig ? valorDe(sig) : 'a full'}</span></div>
+          </div>
+          <div className="ev-fila2">
+            {pasoCal.seg
+              ? <button className="btn" onClick={() => actualizar({ ...st, cal: parado
+                ? { ...st.cal!, desde: Date.now() - ((pasoCal.seg ?? 0) - restaCal) * 1000, resta: null }
+                : { ...st.cal!, desde: null, resta: restaCal } })}>{parado ? '▶ Seguir' : '❚❚ Pausa'}</button>
+              : <button className="btn" onClick={() => moverCal(-1)} disabled={i === 0}>◀ Anterior</button>}
+            <button className="btn" onClick={() => terminarCal()}>Saltear el resto</button>
+          </div>
+        </div>
+        <div className="ev-pie actividad-ancho ev-pie-2">
+          {pasoCal.seg ? <button className="btn ev-atras" aria-label="Paso anterior" onClick={() => moverCal(-1)} disabled={i === 0}>◀</button> : null}
+          <button className="btn btn-primario ancho ev-principal" onClick={() => moverCal(1)}>
+            {ultimo ? '✓ Listo, a la primera serie' : pasoCal.seg ? 'Siguiente ▶' : '✓ Hecho · siguiente'}
+            <small>{ultimo ? 'arranca el entreno' : `faltan ${pasosCal.length - i - 1} pasos`}</small>
           </button>
         </div>
         {hojas}

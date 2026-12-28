@@ -29,6 +29,16 @@ export interface DiaPlan {
   ejercicios: EjercicioPlan[];
   /** Si es otra versión de un día (ej. "B2" = pierna sin prensa), la letra del día original. No suma un día más a la semana. */
   varianteDe?: string;
+  /** Cardio de ese día (2026-12-28): ej. 20 min de bici suave después del torso. Se hace con el modo cardio. */
+  cardio?: CardioPlan;
+}
+
+export type Intensidad = 'suave' | 'moderado' | 'fuerte';
+export interface CardioPlan {
+  /** Bici, Cinta, Elíptico, Remo, Escaladora, Caminar… */
+  tipo: string;
+  min: number;
+  intensidad: Intensidad;
 }
 
 /** Día al que pertenece un id: "B2" es variante de "B" si existe "B" (o si lo dice `varianteDe`). */

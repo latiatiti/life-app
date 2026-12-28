@@ -2,6 +2,7 @@ import { diasEntre, hoy, sumarDias } from '../../core/format';
 import type { ActividadEnCurso, ItemAgenda, Modulo, Senal, Vital } from '../../core/types';
 import { Icono } from '../../ui/ui';
 import { leerEnCurso, mostrarEntreno } from './Entrenando';
+import { leerCardio, mostrarCardio, segCardio } from './cardioEstado';
 import { necesitaDescarga } from './analisis';
 import { diasBase, entrenoHoy, progresoEjercicio, proximoDia, tendencia, useBiblioteca, useRutina, useSeries, useSesiones } from './modelo';
 import { PantallaHistorial, PantallaHoy, PantallaProgreso } from './Pantallas';
@@ -113,14 +114,23 @@ function useAgendaEntreno(): ItemAgenda[] {
 /** Para la barra de actividad: un entreno empezado y no guardado, con el descanso en vivo. */
 function entrenoEnCurso(): ActividadEnCurso | null {
   const e = leerEnCurso();
-  if (!e) return null;
+  if (!e) {
+    const c = leerCardio();
+    if (!c) return null;
+    const s = segCardio(c);
+    return {
+      id: 'cardio', ruta: '#/entrenamiento', minimizada: c.minimizada, volver: mostrarCardio,
+      titulo: `Cardio · ${c.tipo}`,
+      detalle: c.fase === 'andando' ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} de ${c.min} min${c.pausaDesde ? ' · en pausa' : ''}` : c.fase === 'cierre' ? 'Falta guardar' : `${c.min} min`,
+    };
+  }
   const series = e.hechas.filter((h) => h.tipo !== 'calentamiento').length;
   const resta = e.descansoHasta ? Math.ceil((e.descansoHasta - Date.now()) / 1000) : 0;
   const reloj = `${Math.floor(resta / 60)}:${String(resta % 60).padStart(2, '0')}`;
   return {
     id: 'entreno', ruta: '#/entrenamiento', minimizada: e.minimizada, volver: mostrarEntreno,
     titulo: `Entrenando${e.plan?.nombre ? ` · ${e.plan.nombre}` : ''}`,
-    detalle: resta > 0 ? `Descanso ${reloj}` : series === 1 ? '1 serie hecha' : `${series} series hechas`,
+    detalle: e.fase === 'calentar' ? 'Calentando' : resta > 0 ? `Descanso ${reloj}` : series === 1 ? '1 serie hecha' : `${series} series hechas`,
   };
 }
 

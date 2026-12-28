@@ -6,6 +6,8 @@ import { Campo, Estado, Icono, Modal, Tarjeta, Vacio } from '../../ui/ui';
 import { compararSemana, necesitaDescarga, pct, semanas } from './analisis';
 import { avisarCambio, useCambios } from '../../ui/Actividad';
 import { empezarEntreno, Entrenando, leerEnCurso } from './Entrenando';
+import { Cardio } from './Cardio';
+import { CARDIO_BASE, empezarCardio, leerCardio, textoCardio } from './cardioEstado';
 import { BarrasSemanas, Linea, VolumenGrupos } from './Graficos';
 import {
   baseDe, pesoSugerido, progresoEjercicio, proximoDia, TE, tendencia, useBiblioteca, useRutina, useSeries, useSesiones, type Serie, type Sesion,
@@ -91,8 +93,12 @@ export function PantallaHoy() {
   const [otro, setOtro] = useState(false);
   // Queda abierto hasta que se sale (así se ve el resultado después de guardar, cuando ya no hay entreno en curso).
   const [abierto, setAbierto] = useState(false);
+  const [cardioAbierto, setCardioAbierto] = useState(false);
   if (curso && !curso.minimizada && !abierto) setAbierto(true);
   if (abierto) return <Entrenando onSalir={() => { setAbierto(false); avisarCambio(); }} />;
+  const cardio = leerCardio();
+  if (cardio && !cardio.minimizada && !cardioAbierto) setCardioAbierto(true);
+  if (cardioAbierto) return <Cardio onSalir={() => { setCardioAbierto(false); avisarCambio(); }} />;
 
   const sugerido = proximoDia(sesiones, dias, fila?.inicio);
   const plan = ajustarDia(dias.find((d) => d.id === elegido) ?? sugerido, semana);
@@ -105,6 +111,7 @@ export function PantallaHoy() {
     <div className="pila">
       <div className="barra-acciones">
         <p className="nota">{ult ? `Último entreno: ${fechaCorta(ult.fecha)} (${relativo(ult.fecha)})` : 'Todavía no registraste entrenos.'}</p>
+        <button className="btn" onClick={() => empezarCardio(plan.cardio ?? CARDIO_BASE, plan.cardio ? plan.id : undefined)}>♥ Cardio</button>
         <button className="btn" onClick={() => setOtro(true)}>{Icono.mas} Otro deporte</button>
       </div>
       {cargado && !fila && (
@@ -148,6 +155,7 @@ export function PantallaHoy() {
             );
           })}
         </ul>
+        {plan.cardio && <p className="nota" style={{ margin: '8px 0 0' }}>Al final: cardio, {textoCardio(plan.cardio)}. Se ofrece solo al guardar el entreno.</p>}
         <button className="btn btn-primario ancho" style={{ marginTop: 12 }} onClick={() => empezarEntreno(plan, semana)}>
           ▶ Empezar entreno
         </button>
