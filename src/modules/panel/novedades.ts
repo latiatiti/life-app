@@ -18,6 +18,23 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    fecha: '2026-12-28', area: 'Entreno', titulo: 'Calentamiento guiado y modo cardio',
+    que: [
+      'Antes de la primera serie arranca un calentamiento corto (~7 min) paso a paso: subir pulsaciones, movilidad, activación y 2 series de aproximación del primer ejercicio. Es distinto según el día (torso pecho y hombro, torso espalda, pierna cuádriceps, pierna femoral).',
+      'Los pasos con tiempo cuentan para atrás y pasan solos; los de repeticiones se tildan. Hay Anterior, Pausa y "Saltear el resto". Las aproximaciones quedan anotadas como calentamiento (no cuentan).',
+      'Modo cardio: elegís máquina, minutos e intensidad (con la prueba de hablar), cronómetro con anillo hasta el objetivo, pausa y +5 min. Al terminar anotás cómo se sintió y km/kcal de la máquina, y queda en el historial.',
+      'Si el día de la rutina trae cardio (ej. 20 min de bici después del torso), al guardar el entreno aparece "Empezar cardio". También hay un botón Cardio en Entreno.',
+    ],
+  },
+  {
+    fecha: '2026-12-28', area: 'Entreno', titulo: 'Ver la rutina completa mientras entrenás',
+    que: [
+      'Arriba a la izquierda del modo entrenando ahora dice "☰ Rutina": abre todos los ejercicios de hoy con series × reps, peso sugerido y cuántas series llevás de cada uno.',
+      'Tocar un ejercicio lo despliega: series, reps, peso, RPE, descanso, lo que hiciste hoy, la vez pasada, la nota y el mapa de músculos con las fotos.',
+      'Mirar no corta nada: el cronómetro y el descanso siguen. Para cambiar de ejercicio está el botón "Hacer este ahora". También se ve antes de empezar.',
+    ],
+  },
+  {
     fecha: '2026-12-02', area: 'Base', titulo: 'El Tester: nada pasa a Hecho sin probarlo', nube: true,
     que: [
       'Agente nuevo en Tu equipo. Cuando un agente dice "listo", el Tester lo prueba solo (que el dato esté cargado, que la vista previa se arme, que la nube esté aplicada) y te lo trae digerido como checklist: ✓ está hecha / ✗ no está / ? no sé, con el porqué. Vos la cerrás con un toque (Pasar a Hecho) o la devolvés al agente.',
